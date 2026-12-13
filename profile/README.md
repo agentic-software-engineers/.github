@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/agentic-software-engineers/devcontainer-features"><img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/devcontainer-features/logo/mark/color.svg" alt="Dev Container Features" title="Dev Container Features" height="48"></a>
-  <a href="https://github.com/agentic-software-engineers/mosaic"><img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/mosaic/logo/mark/color.svg" alt="Mosaic" title="Mosaic" height="48"></a>
-  <a href="https://github.com/agentic-software-engineers/o3s"><img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/o3s/logo/mark/color.svg" alt="o3s" title="o3s" height="48"></a>
-  <a href="https://github.com/agentic-software-engineers/taperec"><img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/taperec/logo/mark/color.svg" alt="taperec" title="taperec" height="48"></a>
+  <a href="https://github.com/agentic-software-engineers/devcontainer-features"><img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/devcontainer-features/logo/mark/color.svg" alt="Dev Container Features" title="Dev Container Features" width="180"></a>
+  <a href="https://github.com/agentic-software-engineers/mosaic"><img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/mosaic/logo/mark/color.svg" alt="Mosaic" title="Mosaic" width="180"></a>
+  <a href="https://github.com/agentic-software-engineers/o3s"><img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/o3s/logo/mark/color.svg" alt="o3s" title="o3s" width="180"></a>
+  <a href="https://github.com/agentic-software-engineers/taperec"><img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/taperec/logo/mark/color.svg" alt="taperec" title="taperec" width="180"></a>
 </p>
