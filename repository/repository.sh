@@ -1,6 +1,7 @@
 #!/bin/sh
 # NAME
-#        repository.sh — keep a repository's live ruleset, settings and labels equal to the shared ones
+#        repository.sh — keep a repository's live ruleset, settings and labels equal to the shared ones, with its
+#        Dependency Dashboard pinned
 #
 # SYNOPSIS
 #        repository.sh check
@@ -10,8 +11,9 @@
 #        Runs from the root of a repository. It keeps ruleset.json of this folder as the main ruleset, with
 #        the required status checks of the repository's .github/repository/checks.json added, settings.json
 #        as the repository's settings, and labels.json as its labels, with those of the repository's
-#        .github/repository/labels.json added. check fails where any of them differs. apply updates all of
-#        them and deletes every label neither list names, a step for admins.
+#        .github/repository/labels.json added, and pins the Dependency Dashboard Renovate keeps open. check
+#        fails where any of them differs. apply updates all of them, deletes every label neither list names
+#        and pins the dashboard, a step for admins.
 #
 # SEE ALSO
 #        ruleset.json, settings.json, labels.json, ../.github/workflows/repository.yaml
@@ -51,6 +53,13 @@ report() {
 		return 1
 	fi
 	echo "$1 of $repo match the shared ones."
+}
+
+# dashboard prints the id of the open Dependency Dashboard and whether it is pinned, empty where Renovate keeps none.
+dashboard() {
+	gh api graphql -f query='query($q: String!) { search(query: $q, type: ISSUE, first: 5) { nodes { ... on Issue { id title isPinned } } } }' \
+		-f q="repo:$repo is:issue is:open author:app/ase-renovate in:title Dependency Dashboard" \
+		--jq '.data.search.nodes[] | select(.title == "Dependency Dashboard") | "\(.id) \(.isPinned)"'
 }
 
 # drift prints how a live ruleset differs from the wanted one: every wanted value must equal the live one, while the
@@ -110,6 +119,17 @@ check_labels() {
 		($live[] | select(.name as $n | $want | map(.name) | index($n) | not) | "\(.name): live, not wanted")')"
 }
 
+# check_dashboard names a Dependency Dashboard that is open without being pinned. A repository waiting for Renovate's
+# first run has none yet, which passes.
+check_dashboard() {
+	set -- $(dashboard)
+	if [ "${2:-true}" = false ]; then
+		report "The Dependency Dashboard" "open, not pinned"
+		return
+	fi
+	echo "The Dependency Dashboard of $repo is pinned or not open yet."
+}
+
 # apply_ruleset creates or updates the live ruleset.
 apply_ruleset() {
 	want="$(ruleset)"
@@ -142,6 +162,15 @@ apply_labels() {
 	done
 }
 
+# apply_dashboard pins the Dependency Dashboard where it is open without being pinned.
+apply_dashboard() {
+	set -- $(dashboard)
+	if [ "${2:-true}" = false ]; then
+		gh api graphql -f query='mutation($id: ID!) { pinIssue(input: { issueId: $id }) { issue { number } } }' -f id="$1" \
+			--jq '"Pinned the Dependency Dashboard (#\(.data.pinIssue.issue.number))"'
+	fi
+}
+
 # Run the command asked for
 case "${1:-}" in
 check)
@@ -150,12 +179,14 @@ check)
 	check_settings || failed=1
 	check_ruleset || failed=1
 	check_labels || failed=1
+	check_dashboard || failed=1
 	exit "$failed"
 	;;
 apply)
 	gh api -X PATCH "repos/$repo" --input "$shared/settings.json" --jq '"Updated the settings of \(.full_name)"'
 	apply_ruleset
 	apply_labels
+	apply_dashboard
 	;;
 *)
 	echo "usage: repository.sh check|apply" >&2
