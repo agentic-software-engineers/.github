@@ -1,6 +1,6 @@
 #!/bin/sh
 # NAME
-#        rulesets.sh — keep a repository's live main ruleset equal to the shared one
+#        rulesets.sh — keep a repository's live main ruleset and settings equal to the shared ones
 #
 # SYNOPSIS
 #        rulesets.sh check
@@ -8,15 +8,17 @@
 #
 # DESCRIPTION
 #        Runs from the root of a repository. The ruleset it keeps is main.json of this folder, with the
-#        required status checks of the repository's .github/rulesets/checks.json added. check fails where
-#        the live ruleset is missing or differs. apply creates or updates the live ruleset, a step for admins.
+#        required status checks of the repository's .github/rulesets/checks.json added, and the settings it
+#        keeps are repository.json of this folder. check fails where the live ruleset is missing or either
+#        differs. apply creates or updates both, a step for admins.
 #
 # SEE ALSO
-#        main.json, ../.github/workflows/rulesets.yaml
+#        main.json, repository.json, ../.github/workflows/rulesets.yaml
 set -eu
 
 repo="${GITHUB_REPOSITORY:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}"
 base="$(dirname "$0")/main.json"
+settings="$(dirname "$0")/repository.json"
 checks=".github/rulesets/checks.json"
 
 # ruleset prints the shared ruleset with the repository's own checks added, sorted by context.
@@ -52,8 +54,20 @@ id() {
 	gh api "repos/$repo/rulesets?includes_parents=false&per_page=100" --jq ".[] | select(.name == \"$1\") | .id"
 }
 
-# check names how the live ruleset differs from the wanted one, and fails where it does.
-check() {
+# check_settings names every setting that differs from repository.json, and fails where one does.
+check_settings() {
+	diffs="$(jq -rn --argjson want "$(cat "$settings")" --argjson live "$(gh api "repos/$repo")" '
+		$want | to_entries[] | select($live[.key] != .value) | ".\(.key): \(.value) wanted, \($live[.key]) live"')"
+	# Name every setting that drifted
+	if [ -n "$diffs" ]; then
+		echo "::error file=$checks::The settings of $repo differ from the shared ones. An admin applies them with rulesets.sh apply:%0A$(printf '%s' "$diffs" | sed ':a;N;$!ba;s/\n/%0A/g')"
+		return 1
+	fi
+	echo "The settings of $repo match the shared ones."
+}
+
+# check_ruleset names how the live ruleset differs from the wanted one, and fails where it does.
+check_ruleset() {
 	want="$(ruleset)"
 	name="$(printf '%s' "$want" | jq -r .name)"
 	rid="$(id "$name")"
@@ -71,8 +85,9 @@ check() {
 	echo "The ruleset \"$name\" ($rid) matches the shared one."
 }
 
-# apply creates or updates the live ruleset, which takes an admin of the repository.
+# apply updates the settings and creates or updates the live ruleset, which takes an admin of the repository.
 apply() {
+	gh api -X PATCH "repos/$repo" --input "$settings" --jq '"Updated the settings of \(.full_name)"'
 	want="$(ruleset)"
 	rid="$(id "$(printf '%s' "$want" | jq -r .name)")"
 	# Create a ruleset the repository lacks, and update one it holds
@@ -85,7 +100,13 @@ apply() {
 
 # Run the command asked for
 case "${1:-}" in
-check) check ;;
+check)
+	# Run both checks, so one run names every difference
+	failed=0
+	check_settings || failed=1
+	check_ruleset || failed=1
+	exit "$failed"
+	;;
 apply) apply ;;
 *)
 	echo "usage: rulesets.sh check|apply" >&2
