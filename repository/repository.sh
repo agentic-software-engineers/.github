@@ -1,7 +1,7 @@
 #!/bin/sh
 # NAME
-#        repository.sh — keep a repository's live ruleset, settings and labels equal to the shared ones, with its
-#        Dependency Dashboard pinned
+#        repository.sh — keep a repository's live ruleset, settings and labels equal to the shared ones, its
+#        description and topics equal to its own, and its Dependency Dashboard pinned
 #
 # SYNOPSIS
 #        repository.sh check
@@ -11,7 +11,8 @@
 #        Runs from the root of a repository. It keeps ruleset.json of this folder as the main ruleset, with
 #        the required status checks of the repository's .github/repository/checks.json added, settings.json
 #        as the repository's settings, and labels.json as its labels, with those of the repository's
-#        .github/repository/labels.json added, and pins the Dependency Dashboard Renovate keeps open. check
+#        .github/repository/labels.json added, the description and topics of its .github/repository/about.json,
+#        and pins the Dependency Dashboard Renovate keeps open. check
 #        fails where any of them differs. apply updates all of them, deletes every label neither list names
 #        and pins the dashboard, a step for admins.
 #
@@ -49,10 +50,10 @@ live_labels() {
 # report prints the differences given as one annotation that names the step fixing them, and fails where there are any.
 report() {
 	if [ -n "$2" ]; then
-		echo "::error file=$own::$1 of $repo differ from the shared ones. An admin applies them with repository.sh apply:%0A$(printf '%s' "$2" | sed ':a;N;$!ba;s/\n/%0A/g')"
+		echo "::error file=$own::$repo: $1 not as wanted. An admin applies it with repository.sh apply:%0A$(printf '%s' "$2" | sed ':a;N;$!ba;s/\n/%0A/g')"
 		return 1
 	fi
-	echo "$1 of $repo match the shared ones."
+	echo "$repo: $1 as wanted."
 }
 
 # dashboard prints the id of the open Dependency Dashboard and whether it is pinned, empty where Renovate keeps none.
@@ -95,23 +96,23 @@ check_ruleset() {
 	rid="$(id "$name")"
 	# Name a ruleset still waiting to be applied
 	if [ -z "$rid" ]; then
-		report "The ruleset" "no ruleset named \"$name\" live"
+		report "ruleset" "no ruleset named \"$name\" live"
 		return
 	fi
-	report "The ruleset \"$name\" ($rid)" "$(drift "$want" "$(gh api "repos/$repo/rulesets/$rid")")"
+	report "ruleset \"$name\" ($rid)" "$(drift "$want" "$(gh api "repos/$repo/rulesets/$rid")")"
 }
 
 # check_settings names every setting that differs from settings.json. Settings compare where the API shows them, which
 # it does to those who may push alone.
 check_settings() {
-	report "The settings" "$(jq -rn --argjson want "$(cat "$shared/settings.json")" --argjson live "$(gh api "repos/$repo")" '
+	report "settings" "$(jq -rn --argjson want "$(cat "$shared/settings.json")" --argjson live "$(gh api "repos/$repo")" '
 		$want | to_entries[] | select(.key as $k | $live | has($k)) | select($live[.key] != .value)
 		| ".\(.key): \(.value) wanted, \($live[.key]) live"')"
 }
 
 # check_labels names every label that is missing, differs or is live without being wanted.
 check_labels() {
-	report "The labels" "$(jq -rn --argjson want "$(labels)" --argjson live "$(live_labels)" '
+	report "labels" "$(jq -rn --argjson want "$(labels)" --argjson live "$(live_labels)" '
 		($live | map({(.name): .}) | add // {}) as $byName |
 		($want[] | if $byName[.name] == null then "\(.name): wanted, not live"
 			elif $byName[.name] != . then "\(.name): \(.color) \"\(.description)\" wanted, \($byName[.name].color) \"\($byName[.name].description)\" live"
@@ -119,15 +120,26 @@ check_labels() {
 		($live[] | select(.name as $n | $want | map(.name) | index($n) | not) | "\(.name): live, not wanted")')"
 }
 
+# check_about names where the description or topics differ from the repository's .github/repository/about.json.
+check_about() {
+	if [ ! -f "$own/about.json" ]; then
+		report "about" "no $own/about.json"
+		return
+	fi
+	report "about" "$(jq -rn --argjson want "$(cat "$own/about.json")" --argjson live "$(gh api "repos/$repo")" '
+		(if $want.description != $live.description then ".description: \($want.description) wanted, \($live.description) live" else empty end),
+		(if ($want.topics | sort) != ($live.topics | sort) then ".topics: \($want.topics | sort) wanted, \($live.topics | sort) live" else empty end)')"
+}
+
 # check_dashboard names a Dependency Dashboard that is open without being pinned. A repository waiting for Renovate's
 # first run has none yet, which passes.
 check_dashboard() {
 	set -- $(dashboard)
 	if [ "${2:-true}" = false ]; then
-		report "The Dependency Dashboard" "open, not pinned"
+		report "Dependency Dashboard" "open, not pinned"
 		return
 	fi
-	echo "The Dependency Dashboard of $repo is pinned or not open yet."
+	echo "$repo: Dependency Dashboard pinned or not open yet."
 }
 
 # apply_ruleset creates or updates the live ruleset.
@@ -162,6 +174,12 @@ apply_labels() {
 	done
 }
 
+# apply_about sets the description and topics of the repository's .github/repository/about.json.
+apply_about() {
+	jq '{description}' "$own/about.json" | gh api -X PATCH "repos/$repo" --input - --jq '"Updated the description of \(.full_name)"'
+	jq '{names: .topics}' "$own/about.json" | gh api -X PUT "repos/$repo/topics" --input - --jq '"Updated the topics: \(.names | join(", "))"'
+}
+
 # apply_dashboard pins the Dependency Dashboard where it is open without being pinned.
 apply_dashboard() {
 	set -- $(dashboard)
@@ -179,6 +197,7 @@ check)
 	check_settings || failed=1
 	check_ruleset || failed=1
 	check_labels || failed=1
+	check_about || failed=1
 	check_dashboard || failed=1
 	exit "$failed"
 	;;
@@ -186,6 +205,7 @@ apply)
 	gh api -X PATCH "repos/$repo" --input "$shared/settings.json" --jq '"Updated the settings of \(.full_name)"'
 	apply_ruleset
 	apply_labels
+	apply_about
 	apply_dashboard
 	;;
 *)
