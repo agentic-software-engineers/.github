@@ -1,0 +1,66 @@
+name: Update dependencies
+
+# Opens the dependency pull requests of every repository renovate/global.json names, hourly and on demand, while GitHub
+# merges each once its checks pass.
+on:
+  schedule:
+    # Every hour at minute 42, away from the full hour, when scheduled runs are delayed or dropped.
+    - cron: "42 * * * *"
+  workflow_dispatch:
+    inputs:
+      logLevel:
+        description: "Log level"
+        default: "info"
+        type: choice
+        options: [debug, info, warn]
+
+# One run at a time, so each pull request opens once.
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+    # The app token carries the rights, so the built-in token only reads the global config.
+    permissions:
+      contents: read
+    steps:
+      # Act as the renovate app on every repository it is installed on, so its pull requests start the checks.
+      - name: App token
+        id: app-token
+        # Pinned to a commit: a tag can move, a commit stays fixed.
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-contents: write
+          permission-pull-requests: write
+          # The dependency dashboard is an issue, and labels go through the same API.
+          permission-issues: write
+          # Lets renovate update a pinned action in .github/workflows.
+          permission-workflows: write
+          # Dependabot alerts, which renovate reads to recognise a security update.
+          permission-vulnerability-alerts: read
+          # Renovate reads the state of a branch, and writes a status of its own
+          # that says whether the release age is met.
+          permission-statuses: write
+          permission-checks: read
+
+      # Check out the global config the run reads.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: renovate
+
+      # Run renovate against the repositories renovate/global.json names, at the version pinned here.
+      - name: Renovate
+        uses: renovatebot/github-action@1376d90bcd3a4d4e7393ae762eea56ac684aee38 # v48.0.0
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          renovate-version: 45.7.0
+          configurationFile: renovate/global.json
+        env:
+          LOG_LEVEL: ${{ inputs.logLevel || 'info' }}

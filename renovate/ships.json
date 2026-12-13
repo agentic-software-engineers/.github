@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "For repositories whose dependencies ship to users: every bump releases as a fix, except the pipeline. Anything new lands as a fix too, which is the safer default: it shows up rather than passing unseen.",
+  "packageRules": [
+    {
+      "matchPackageNames": ["*"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "matchFileNames": [".github/**"],
+      "semanticCommitType": "ci"
+    }
+  ]
+}
