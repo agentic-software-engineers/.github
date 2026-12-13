@@ -26,7 +26,19 @@ jobs:
     permissions:
       contents: read
     steps:
-      # Act as the renovate app on every repository it is installed on, so its pull requests start the checks.
+      # Check out the global config the run reads.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: renovate
+
+      # Name the repositories of the global config, which the token covers and nothing more.
+      - name: Repositories
+        id: repos
+        run: echo "names=$(jq -r '.repositories | map(split("/")[1]) | join(",")' renovate/global.json)" >> "$GITHUB_OUTPUT"
+
+      # Act as the renovate app on those repositories, so its pull requests start the checks.
       - name: App token
         id: app-token
         # Pinned to a commit: a tag can move, a commit stays fixed.
@@ -35,6 +47,7 @@ jobs:
           client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.repos.outputs.names }}
           permission-contents: write
           permission-pull-requests: write
           # The dependency dashboard is an issue, and labels go through the same API.
@@ -47,13 +60,6 @@ jobs:
           # that says whether the release age is met.
           permission-statuses: write
           permission-checks: read
-
-      # Check out the global config the run reads.
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: renovate
 
       # Run renovate against the repositories renovate/global.json names, at the version pinned here.
       - name: Renovate

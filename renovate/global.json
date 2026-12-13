@@ -3,8 +3,7 @@
   "platform": "github",
   "onboarding": false,
   "requireConfig": "required",
-  "autodiscover": true,
-  "autodiscoverFilter": [
+  "repositories": [
     "agentic-software-engineers/.github"
   ]
 }
