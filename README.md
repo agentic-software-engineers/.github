@@ -1,3 +1,1 @@
 # .github
-
-Shared files for every repository of agentic-software-engineers. `rulesets/main.json` is the ruleset for each default branch and `rulesets/repository.json` the settings of each repository, and each repository adds its own required checks in `.github/rulesets/checks.json`. The reusable workflow `.github/workflows/rulesets.yaml`, pinned to a release, checks that the live ruleset and settings match, and an admin applies both from the repository's root with `rulesets.sh apply`. `.github/workflows/renovate.yaml` runs Renovate for every repository `renovate/global.json` names, and each repository's `renovate.json` extends `renovate/default.json`, plus `renovate/ships.json` where its updates ship to users.

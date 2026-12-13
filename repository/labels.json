@@ -1,0 +1,11 @@
+[
+  {"name": "bot:dependencies", "color": "0b6e6e", "description": "Automated dependency update"},
+  {"name": "bot:release", "color": "0b6e6e", "description": "Collects changes for the next release"},
+  {"name": "bot:released", "color": "0b6e6e", "description": "Shipped in a tagged release"},
+  {"name": "breaking", "color": "6e1119", "description": "Requires action to adopt"},
+  {"name": "bug", "color": "e5484d", "description": "Something is broken"},
+  {"name": "chore", "color": "ededed", "description": "Internal housekeeping"},
+  {"name": "docs", "color": "7057ff", "description": "Explains the project"},
+  {"name": "feature", "color": "0e8a16", "description": "New capability"},
+  {"name": "security", "color": "fbca04", "description": "Vulnerability or hardening"}
+]
