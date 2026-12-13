@@ -1,8 +1,15 @@
 name: Rulesets
 # check that the calling repository's live main ruleset equals the shared one with its own checks added, failing until
-# an admin applies the change
+# an admin applies the change, and the same for this repository after every change to its ruleset on main
 on:
   workflow_call:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/rulesets/**
+      - .github/workflows/rulesets.yaml
+      - rulesets/**
 
 permissions:
   contents: read
