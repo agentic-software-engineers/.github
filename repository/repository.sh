@@ -176,6 +176,11 @@ apply_labels() {
 
 # apply_about sets the description and topics of the repository's .github/repository/about.json.
 apply_about() {
+	# Leave the description and topics alone where the repository keeps no about.json yet
+	if [ ! -f "$own/about.json" ]; then
+		echo "Left the description and topics alone, since $own/about.json is missing."
+		return
+	fi
 	jq '{description}' "$own/about.json" | gh api -X PATCH "repos/$repo" --input - --jq '"Updated the description of \(.full_name)"'
 	jq '{names: .topics}' "$own/about.json" | gh api -X PUT "repos/$repo/topics" --input - --jq '"Updated the topics: \(.names | join(", "))"'
 }
