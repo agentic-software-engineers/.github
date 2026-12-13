@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.0 (2026-12-13)
+
+
+### Features
+
+* **renovate:** run Renovate for every repository from one workflow ([d450131](https://github.com/agentic-software-engineers/.github/commit/d450131909f351da0eb3f9a12e4dff1c2a64636a))
+* **repo:** pin the Dependency Dashboard of every repository ([0802dfc](https://github.com/agentic-software-engineers/.github/commit/0802dfca5404c3261f0a883ad3bfa7b1c2411ea3))
+* **repo:** pin the Dependency Dashboard of every repository ([5ab20f7](https://github.com/agentic-software-engineers/.github/commit/5ab20f7f7381bedbd0bb456fa7cce671c0ff4167))
+* **repository:** keep shared labels with the ruleset and settings ([ac61661](https://github.com/agentic-software-engineers/.github/commit/ac61661177792a10a208b0ad641148578e423780))
+* **repository:** keep shared labels with the ruleset and settings ([92083c7](https://github.com/agentic-software-engineers/.github/commit/92083c73f4761ed4edb7d50ce88f28942305d043))
+* **rulesets:** check and apply the shared ruleset from a reusable workflow ([1865fe5](https://github.com/agentic-software-engineers/.github/commit/1865fe5fcd86ccb4574b54af3aab5429c68de43c))
+* **rulesets:** keep the shared repository settings with the ruleset ([4a69b36](https://github.com/agentic-software-engineers/.github/commit/4a69b3648f4ca9b345b341e026fdf9fc387d7df8))
+* **rulesets:** keep the shared repository settings with the ruleset ([dd01fba](https://github.com/agentic-software-engineers/.github/commit/dd01fba7a4ea6ce4c97a437c11187d178c7a5617))
