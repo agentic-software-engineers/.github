@@ -4,6 +4,7 @@
   "onboarding": false,
   "requireConfig": "required",
   "repositories": [
-    "agentic-software-engineers/.github"
+    "agentic-software-engineers/.github",
+    "agentic-software-engineers/devcontainer-features"
   ]
 }
