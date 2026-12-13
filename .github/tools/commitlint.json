@@ -33,7 +33,7 @@
         "docs",
         "renovate",
         "repo",
-        "rulesets"
+        "repository"
       ]
     ],
     "subject-min-length": [
