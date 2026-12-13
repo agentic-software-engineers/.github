@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/agentic-software-engineers/.github/compare/v0.1.0...v0.1.1) (2026-12-13)
+
+
+### Features
+
+* **repo:** give every repository the shared topic ([#17](https://github.com/agentic-software-engineers/.github/issues/17)) ([3fc61cc](https://github.com/agentic-software-engineers/.github/commit/3fc61cc2942a0cc8ba696f617fc6213c2101259d))
+* **repo:** keep the homepage, description and topics of each repository ([#15](https://github.com/agentic-software-engineers/.github/issues/15)) ([2cf8776](https://github.com/agentic-software-engineers/.github/commit/2cf8776c013ec92ad0888854c7180c6d92da756d))
+
 ## 0.1.0 (2026-12-13)
 
 
