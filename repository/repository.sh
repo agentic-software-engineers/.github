@@ -17,7 +17,7 @@
 #        and pins the dashboard, a step for admins.
 #
 # SEE ALSO
-#        ruleset.json, settings.json, labels.json, ../.github/workflows/repository.yaml
+#        ruleset.json, settings.json, labels.json, topics.json, ../.github/workflows/repository.yaml
 set -eu
 
 repo="${GITHUB_REPOSITORY:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}"
@@ -120,15 +120,21 @@ check_labels() {
 		($live[] | select(.name as $n | $want | map(.name) | index($n) | not) | "\(.name): live, not wanted")')"
 }
 
-# check_about names where the description or topics differ from the repository's .github/repository/about.json.
+# topics prints the shared topics with the repository's own added, sorted.
+topics() {
+	jq -n --argjson shared "$(cat "$shared/topics.json")" --argjson own "$(jq .topics "$own/about.json")" '$shared + $own | unique'
+}
+
+# check_about names where the description or topics differ from the repository's .github/repository/about.json, whose
+# topics take the shared ones of topics.json too.
 check_about() {
 	if [ ! -f "$own/about.json" ]; then
 		report "about" "no $own/about.json"
 		return
 	fi
-	report "about" "$(jq -rn --argjson want "$(cat "$own/about.json")" --argjson live "$(gh api "repos/$repo")" '
+	report "about" "$(jq -rn --argjson want "$(cat "$own/about.json")" --argjson topics "$(topics)" --argjson live "$(gh api "repos/$repo")" '
 		(if $want.description != $live.description then ".description: \($want.description) wanted, \($live.description) live" else empty end),
-		(if ($want.topics | sort) != ($live.topics | sort) then ".topics: \($want.topics | sort) wanted, \($live.topics | sort) live" else empty end)')"
+		(if $topics != ($live.topics | sort) then ".topics: \($topics) wanted, \($live.topics | sort) live" else empty end)')"
 }
 
 # check_dashboard names a Dependency Dashboard that is open without being pinned. A repository waiting for Renovate's
@@ -177,7 +183,7 @@ apply_labels() {
 # apply_about sets the description and topics of the repository's .github/repository/about.json.
 apply_about() {
 	jq '{description}' "$own/about.json" | gh api -X PATCH "repos/$repo" --input - --jq '"Updated the description of \(.full_name)"'
-	jq '{names: .topics}' "$own/about.json" | gh api -X PUT "repos/$repo/topics" --input - --jq '"Updated the topics: \(.names | join(", "))"'
+	topics | jq '{names: .}' | gh api -X PUT "repos/$repo/topics" --input - --jq '"Updated the topics: \(.names | join(", "))"'
 }
 
 # apply_dashboard pins the Dependency Dashboard where it is open without being pinned.
