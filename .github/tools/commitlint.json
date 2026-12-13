@@ -32,8 +32,7 @@
         "deps",
         "docs",
         "renovate",
-        "repo",
-        "repository"
+        "repo"
       ]
     ],
     "subject-min-length": [
