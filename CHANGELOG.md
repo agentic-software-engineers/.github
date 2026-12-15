@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2](https://github.com/agentic-software-engineers/.github/compare/v0.1.1...v0.1.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **repo:** apply the rest where a repository keeps no about.json ([#22](https://github.com/agentic-software-engineers/.github/issues/22)) ([a039607](https://github.com/agentic-software-engineers/.github/commit/a039607613deaef0efc4daf3c9a9168b4273201c))
+* **repo:** keep each repository's own topics alone ([#23](https://github.com/agentic-software-engineers/.github/issues/23)) ([9bd7aa3](https://github.com/agentic-software-engineers/.github/commit/9bd7aa3b092434608d20f4ae631c6c4c3278ce09))
+
 ## [0.1.1](https://github.com/agentic-software-engineers/.github/compare/v0.1.0...v0.1.1) (2026-12-13)
 
 
