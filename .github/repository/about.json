@@ -1,4 +1,8 @@
 {
-  "description": "The ruleset, settings, labels and Renovate config every repository shares.",
-  "topics": ["actions", "renovate", "rulesets"]
+  "description": "Shared rules and settings for every repository, checked everywhere.",
+  "topics": [
+    "actions",
+    "renovate",
+    "rulesets"
+  ]
 }
