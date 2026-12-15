@@ -1,7 +1,8 @@
 #!/bin/sh
 # NAME
 #        repository.sh — keep a repository's live ruleset, settings and labels equal to the shared ones, its
-#        description and topics equal to its own, its Dependency Dashboard pinned and its social preview set
+#        description and topics equal to its own, its Dependency Dashboard pinned, its social preview set and its
+#        contributing rules the shared ones
 #
 # SYNOPSIS
 #        repository.sh check
@@ -13,7 +14,8 @@
 #        as the repository's settings, and labels.json as its labels, with those of the repository's
 #        .github/repository/labels.json added, the description and topics of its .github/repository/about.json,
 #        and pins the Dependency Dashboard Renovate keeps open. check
-#        fails where any of them differs, and where the social preview is still GitHub's default. apply updates
+#        fails where any of them differs, where the social preview is still GitHub's default, and where the
+#        repository's CONTRIBUTING.md differs from the organization's. apply updates
 #        all of them, deletes every label neither list names and pins the dashboard, a step for admins. The
 #        social preview is an upload in the repository's settings, since GitHub offers no API for it.
 #
@@ -155,6 +157,16 @@ check_social_preview() {
 	echo "$repo: social preview set."
 }
 
+# check_contributing names a CONTRIBUTING.md that differs from the organization's one, which every repository carries
+# word for word.
+check_contributing() {
+	if ! cmp -s CONTRIBUTING.md "$shared/../CONTRIBUTING.md"; then
+		echo "::error file=CONTRIBUTING.md::$repo: CONTRIBUTING.md differs from the shared one of ${repo%/*}/.github, which it takes word for word."
+		return 1
+	fi
+	echo "$repo: CONTRIBUTING.md is the shared one."
+}
+
 # apply_ruleset creates or updates the live ruleset.
 apply_ruleset() {
 	want="$(ruleset)"
@@ -218,6 +230,7 @@ check)
 	check_about || failed=1
 	check_dashboard || failed=1
 	check_social_preview || failed=1
+	check_contributing || failed=1
 	exit "$failed"
 	;;
 apply)
