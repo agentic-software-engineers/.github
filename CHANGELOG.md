@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/agentic-software-engineers/.github/compare/v0.1.3...v0.1.4) (2026-12-15)
+
+
+### Features
+
+* **repo:** carry the shared CONTRIBUTING.md in every repository ([#36](https://github.com/agentic-software-engineers/.github/issues/36)) ([ece3f55](https://github.com/agentic-software-engineers/.github/commit/ece3f55407ca8cf81403dce54dde4bb16ac25d61))
+
 ## [0.1.3](https://github.com/agentic-software-engineers/.github/compare/v0.1.2...v0.1.3) (2026-12-15)
 
 
