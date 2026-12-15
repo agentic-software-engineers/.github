@@ -12,5 +12,5 @@
 <h1 align="center">.github</h1>
 
 <p align="center">
-  <b>Write the rules. Push the code. Get the setup.</b>
+  <b>Change it here. Check it everywhere. Stay aligned.</b>
 </p>
