@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/agentic-software-engineers/.github/compare/v0.1.2...v0.1.3) (2026-12-15)
+
+
+### Features
+
+* **repo:** check that every repository sets its social preview ([#33](https://github.com/agentic-software-engineers/.github/issues/33)) ([0a32030](https://github.com/agentic-software-engineers/.github/commit/0a3203008fda5289f53b0e4ac68a53c61425eb6d))
+
 ## [0.1.2](https://github.com/agentic-software-engineers/.github/compare/v0.1.1...v0.1.2) (2026-12-15)
 
 
