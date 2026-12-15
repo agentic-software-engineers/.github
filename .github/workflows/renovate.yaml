@@ -1,7 +1,7 @@
 name: Update dependencies
 
-# Opens the dependency pull requests of every repository renovate/global.json names, hourly and on demand, while GitHub
-# merges each once its checks pass.
+# Opens the dependency pull requests of every repository renovate/global.json names, hourly and on demand. The release
+# app approves each one renovate merges automatically, so GitHub merges it through the queue once its checks pass.
 on:
   schedule:
     # Every hour at minute 42, away from the full hour, when scheduled runs are delayed or dropped.
@@ -70,3 +70,31 @@ jobs:
           configurationFile: renovate/global.json
         env:
           LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
+
+      # Act as the release app, a second identity next to renovate, to give the approval the ruleset asks for.
+      - name: Approver token
+        id: approver-token
+        # Pinned to a commit: a tag can move, a commit stays fixed.
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.repos.outputs.names }}
+          permission-pull-requests: write
+
+      # Approve each open pull request on which renovate itself turned on auto-merge, so its config decides what goes in.
+      - name: Approve
+        env:
+          GH_TOKEN: ${{ steps.approver-token.outputs.token }}
+          OWNER: ${{ github.repository_owner }}
+          REPOS: ${{ steps.repos.outputs.names }}
+        run: |
+          for repo in ${REPOS//,/ }; do
+            gh pr list --repo "$OWNER/$repo" --author app/ase-renovate --state open \
+              --json number,autoMergeRequest,reviewDecision \
+              --jq '.[] | select(.autoMergeRequest.enabledBy.login == "app/ase-renovate" and .reviewDecision != "APPROVED") | .number' |
+              while read -r number; do
+                gh pr review "$number" --repo "$OWNER/$repo" --approve --body "Renovate merges this update automatically."
+              done
+          done
