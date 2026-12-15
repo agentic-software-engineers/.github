@@ -1,7 +1,7 @@
 #!/bin/sh
 # NAME
 #        repository.sh — keep a repository's live ruleset, settings and labels equal to the shared ones, its
-#        description and topics equal to its own, and its Dependency Dashboard pinned
+#        description and topics equal to its own, its Dependency Dashboard pinned and its social preview set
 #
 # SYNOPSIS
 #        repository.sh check
@@ -13,8 +13,9 @@
 #        as the repository's settings, and labels.json as its labels, with those of the repository's
 #        .github/repository/labels.json added, the description and topics of its .github/repository/about.json,
 #        and pins the Dependency Dashboard Renovate keeps open. check
-#        fails where any of them differs. apply updates all of them, deletes every label neither list names
-#        and pins the dashboard, a step for admins.
+#        fails where any of them differs, and where the social preview is still GitHub's default. apply updates
+#        all of them, deletes every label neither list names and pins the dashboard, a step for admins. The
+#        social preview is an upload in the repository's settings, since GitHub offers no API for it.
 #
 # SEE ALSO
 #        ruleset.json, settings.json, labels.json, ../.github/workflows/repository.yaml
@@ -142,6 +143,18 @@ check_dashboard() {
 	echo "$repo: Dependency Dashboard pinned or not open yet."
 }
 
+# check_social_preview names a repository that still shows GitHub's default social preview. The image is an upload in
+# the repository's settings, so the annotation links there.
+check_social_preview() {
+	custom="$(gh api graphql -f query='query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { usesCustomOpenGraphImage } }' \
+		-f owner="${repo%/*}" -f name="${repo#*/}" --jq .data.repository.usesCustomOpenGraphImage)"
+	if [ "$custom" = false ]; then
+		echo "::error file=$own::$repo: social preview not set. An admin uploads the repository's image from artwork under https://github.com/$repo/settings (Social preview)."
+		return 1
+	fi
+	echo "$repo: social preview set."
+}
+
 # apply_ruleset creates or updates the live ruleset.
 apply_ruleset() {
 	want="$(ruleset)"
@@ -204,6 +217,7 @@ check)
 	check_labels || failed=1
 	check_about || failed=1
 	check_dashboard || failed=1
+	check_social_preview || failed=1
 	exit "$failed"
 	;;
 apply)
