@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5](https://github.com/agentic-software-engineers/.github/compare/v0.1.4...v0.1.5) (2026-12-16)
+
+
+### Features
+
+* **renovate:** name each image by its last path segment ([#41](https://github.com/agentic-software-engineers/.github/issues/41)) ([9677a7d](https://github.com/agentic-software-engineers/.github/commit/9677a7de6a11a8cdad7d2352f369818acf438ae3))
+
 ## [0.1.4](https://github.com/agentic-software-engineers/.github/compare/v0.1.3...v0.1.4) (2026-12-15)
 
 
