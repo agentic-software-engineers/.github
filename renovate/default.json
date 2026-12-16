@@ -49,6 +49,11 @@
       "pinDigests": true
     },
     {
+      "description": "Name each image by its last path segment, so its commit header stays within the commitlint limit.",
+      "matchDatasources": ["docker"],
+      "commitMessageTopic": "{{{replace '^.+/' '' depName}}} image"
+    },
+    {
       "description": "The pipeline, which no user ever runs.",
       "matchFileNames": [".github/**"],
       "semanticCommitType": "ci"
