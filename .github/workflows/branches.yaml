@@ -1,5 +1,7 @@
 name: Delete closed branches
+# each repository calls this workflow on its own schedule, and the schedule below sweeps this repository
 on:
+  workflow_call:
   # sweep once a day, which also reaches pull requests closed with a merge conflict
   schedule:
     - cron: "17 4 * * *"
