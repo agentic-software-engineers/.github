@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.6](https://github.com/agentic-software-engineers/.github/compare/v0.1.5...v0.1.6) (2026-12-17)
+
+
+### Features
+
+* **repo:** offer the branch sweep to every repository ([#44](https://github.com/agentic-software-engineers/.github/issues/44)) ([e2474eb](https://github.com/agentic-software-engineers/.github/commit/e2474ebe9c49b29066f812375b960cde79c98981))
+
 ## [0.1.5](https://github.com/agentic-software-engineers/.github/compare/v0.1.4...v0.1.5) (2026-12-16)
 
 
