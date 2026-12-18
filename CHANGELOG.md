@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7](https://github.com/agentic-software-engineers/.github/compare/v0.1.6...v0.1.7) (2026-12-18)
+
+
+### Bug Fixes
+
+* **renovate:** name dependencies by their last path segment ([#56](https://github.com/agentic-software-engineers/.github/issues/56)) ([@hansehart](https://github.com/hansehart)) ([4ca6c63](https://github.com/agentic-software-engineers/.github/commit/4ca6c633b20ed0db80ab90eca959d3362565f4e6))
+
 ## [0.1.6](https://github.com/agentic-software-engineers/.github/compare/v0.1.5...v0.1.6) (2026-12-17)
 
 
