@@ -10,6 +10,7 @@
   "labels": ["bot:dependencies"],
   "semanticCommits": "enabled",
   "semanticCommitScope": "deps",
+  "commitMessageTopic": "dependency {{{replace '^[^@].*/' '' depName}}}",
   "separateMinorPatch": true,
   "prConcurrentLimit": 0,
   "prHourlyLimit": 0,
@@ -52,6 +53,11 @@
       "description": "Name each image by its last path segment, so its commit header stays within the commitlint limit.",
       "matchDatasources": ["docker"],
       "commitMessageTopic": "{{{replace '^.+/' '' depName}}} image"
+    },
+    {
+      "description": "Name each Go module by its last path segment without the major suffix, for the same limit.",
+      "matchDatasources": ["go"],
+      "commitMessageTopic": "module {{{replace '^.+/' '' (replace '/v[0-9]+$' '' depName)}}}"
     },
     {
       "description": "The pipeline, which no user ever runs.",
