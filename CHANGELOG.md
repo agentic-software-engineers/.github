@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/agentic-software-engineers/.github/compare/v0.1.7...v0.1.8) (2026-12-20)
+
+
+### Documentation
+
+* **docs:** add fixtures, positive comments and grouped updates ([#65](https://github.com/agentic-software-engineers/.github/issues/65)) ([@hansehart](https://github.com/hansehart)) ([285061a](https://github.com/agentic-software-engineers/.github/commit/285061ae372fe46668d76b2b88dfe9337a4bd206))
+
 ## [0.1.7](https://github.com/agentic-software-engineers/.github/compare/v0.1.6...v0.1.7) (2026-12-18)
 
 
