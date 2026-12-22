@@ -89,6 +89,24 @@ test("issue of a bot stays off the board", () => {
 	assert.deepEqual(got, []);
 });
 
+// An item of an issue a bot opened leaves the board, whatever its status.
+test("item of a bot issue is removed", () => {
+	const state = snapshot({ issues: [issue(1, { author: "Bot" })], items: [item(1, "Backlog", "OPEN", "Bot")] });
+
+	const got = changes(state);
+
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: null }]);
+});
+
+// A closed issue a bot opened leaves the board too, rather than landing in Done.
+test("closed item of a bot issue is removed", () => {
+	const state = snapshot({ items: [item(1, "Done", "CLOSED", "Bot")] });
+
+	const got = changes(state);
+
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: null }]);
+});
+
 // Items whose status already follows the rules need no change.
 test("board that follows the rules has no changes", () => {
 	const state = snapshot({

@@ -19,29 +19,33 @@ function status(issue, nextTitle) {
 	return "Backlog";
 }
 
-// changes lists, by issue number, each item whose status differs from the rules and each open issue of a person that
-// the board lacks, with the status it gets. An item of null means the issue joins the board first.
+// changes lists, by issue number, each item whose status differs from the rules, each open issue of a person that the
+// board lacks, and each item of an issue a bot opened, with the status it gets. An item of null means the issue joins
+// the board first, and a status of null means the item leaves it.
 export function changes({ milestones, issues, items }) {
 	const nextTitle = next(milestones);
 	const byIssue = new Map(items.map((item) => [item.issue.id, item]));
 	const result = [];
 
-	// Each open issue gets the status of the rules, and joins the board where a person opened it.
+	// Each open issue of a person gets the status of the rules, and joins the board where it is missing.
 	for (const issue of issues) {
+		// Issues of bots stay off the board, which the loop over the items below takes care of.
+		if (issue.author === "Bot") continue;
 		const item = byIssue.get(issue.id);
 		const want = status(issue, nextTitle);
-		// An issue the board lacks joins it where a person opened it.
-		if (!item && issue.author !== "Bot") result.push({ number: issue.number, content: issue.id, item: null, status: want });
+		// An issue the board lacks joins it.
+		if (!item) result.push({ number: issue.number, content: issue.id, item: null, status: want });
 		// An issue on the board takes the status of the rules.
-		if (item && item.status !== want) result.push({ number: issue.number, content: issue.id, item: item.id, status: want });
+		else if (item.status !== want) result.push({ number: issue.number, content: issue.id, item: item.id, status: want });
 	}
 
-	// Each closed issue on the board is done.
+	// Each item of a bot's issue leaves the board, and each closed issue of a person is done.
 	for (const item of items) {
+		const change = { number: item.issue.number, content: item.issue.id, item: item.id };
+		// An issue a bot opened, such as a dependency dashboard, leaves the board.
+		if (item.issue.author === "Bot") result.push({ ...change, status: null });
 		// A closed issue lands in Done.
-		if (item.issue.state === "CLOSED" && item.status !== "Done") {
-			result.push({ number: item.issue.number, content: item.issue.id, item: item.id, status: "Done" });
-		}
+		else if (item.issue.state === "CLOSED" && item.status !== "Done") result.push({ ...change, status: "Done" });
 	}
 
 	return result.sort((a, b) => a.number - b.number);

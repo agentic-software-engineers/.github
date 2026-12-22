@@ -13,9 +13,9 @@ export function issue(number, fields = {}) {
 	return { id: `I_${number}`, number, author: "User", milestone: null, pulls: [], ...fields };
 }
 
-// item builds the board item of the issue numbered, with the status and issue state given.
-export function item(number, status, state = "OPEN") {
-	return { id: `PVTI_${number}`, status, issue: { id: `I_${number}`, number, state } };
+// item builds the board item of the issue numbered, with the status, issue state and author kind given.
+export function item(number, status, state = "OPEN", author = "User") {
+	return { id: `PVTI_${number}`, status, issue: { id: `I_${number}`, number, state, author } };
 }
 
 // snapshot builds a repository's state with the milestones, open issues and board items given.
