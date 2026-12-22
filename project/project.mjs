@@ -1,0 +1,161 @@
+// NAME
+//        project.mjs — keep the organization's project board equal to the state of the issues of the repositories named
+//
+// SYNOPSIS
+//        node project.mjs check owner/repository...
+//        node project.mjs sync owner/repository...
+//
+// DESCRIPTION
+//        Reads each repository's open milestones, its open issues with the pull requests that close them, and the
+//        board's items of that repository. It then adds every open issue of a person the board lacks and sets every
+//        status by the rules of board.mjs, the board's only writer. The token in GH_TOKEN reads the repositories and
+//        writes the project, and PROJECT names the board as owner/number. Each change goes to standard output and,
+//        in a workflow, to the run summary. check lists the changes and writes nothing.
+//
+// SEE ALSO
+//        board.mjs, ../.github/workflows/project.yaml
+
+import { appendFileSync } from "node:fs";
+
+import { changes } from "./board.mjs";
+
+const api = "https://api.github.com/graphql";
+
+// graphql sends one query with its variables and gives its data, failing on any error the API reports.
+async function graphql(query, variables) {
+	const response = await fetch(api, {
+		method: "POST",
+		headers: { authorization: `Bearer ${process.env.GH_TOKEN}`, "content-type": "application/json" },
+		body: JSON.stringify({ query, variables }),
+	});
+	const body = await response.json();
+	// A failed request or a reported error stops the run with the API's words.
+	if (!response.ok || body.errors) throw new Error(`GitHub GraphQL: ${JSON.stringify(body.errors ?? body)}`);
+	return body.data;
+}
+
+// pages gathers the nodes of a paginated connection, which the function given selects from each page's data.
+async function pages(query, variables, connection) {
+	const nodes = [];
+	let after = null;
+	// Each page continues where the one before ended, until the connection has no next page.
+	do {
+		const page = connection(await graphql(query, { ...variables, after }));
+		nodes.push(...page.nodes);
+		after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
+	} while (after);
+	return nodes;
+}
+
+const boardQuery = `query($owner: String!, $number: Int!, $after: String) {
+	organization(login: $owner) { projectV2(number: $number) {
+		id
+		field(name: "Status") { ... on ProjectV2SingleSelectField { id options { id name } } }
+		items(first: 100, after: $after) {
+			pageInfo { hasNextPage endCursor }
+			nodes {
+				id
+				fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+				content { ... on Issue { id number state repository { nameWithOwner } } }
+			}
+		}
+	} }
+}`;
+
+const issuesQuery = `query($owner: String!, $name: String!, $after: String) {
+	repository(owner: $owner, name: $name) {
+		milestones(states: OPEN, first: 100) { nodes { title dueOn } }
+		issues(states: OPEN, first: 100, after: $after) {
+			pageInfo { hasNextPage endCursor }
+			nodes {
+				id number
+				author { __typename }
+				milestone { title }
+				closedByPullRequestsReferences(first: 20) { nodes { isDraft state } }
+			}
+		}
+	}
+}`;
+
+const addMutation = `mutation($project: ID!, $content: ID!) {
+	addProjectV2ItemById(input: { projectId: $project, contentId: $content }) { item { id } }
+}`;
+
+const setMutation = `mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+	updateProjectV2ItemFieldValue(input: {
+		projectId: $project, itemId: $item, fieldId: $field, value: { singleSelectOptionId: $option }
+	}) { projectV2Item { id } }
+}`;
+
+// board reads the project's id, its Status field with the option of each name, and every item that is an issue.
+async function board(owner, number) {
+	const head = (await graphql(boardQuery, { owner, number, after: null })).organization.projectV2;
+	const nodes = await pages(boardQuery, { owner, number }, (data) => data.organization.projectV2.items);
+	const options = new Map(head.field.options.map((option) => [option.name, option.id]));
+	const items = nodes
+		.filter((node) => node.content?.repository)
+		.map((node) => ({
+			id: node.id,
+			status: node.fieldValueByName?.name ?? null,
+			repository: node.content.repository.nameWithOwner,
+			issue: { id: node.content.id, number: node.content.number, state: node.content.state },
+		}));
+	return { id: head.id, field: head.field.id, options, items };
+}
+
+// repository reads the open milestones and the open issues of one repository in the shape board.mjs reads.
+async function repository(nameWithOwner) {
+	const [owner, name] = nameWithOwner.split("/");
+	const head = (await graphql(issuesQuery, { owner, name, after: null })).repository;
+	const nodes = await pages(issuesQuery, { owner, name }, (data) => data.repository.issues);
+	const issues = nodes.map((node) => ({
+		id: node.id,
+		number: node.number,
+		author: node.author?.__typename ?? "User",
+		milestone: node.milestone?.title ?? null,
+		pulls: node.closedByPullRequestsReferences.nodes,
+	}));
+	return { milestones: head.milestones.nodes, issues };
+}
+
+// report writes one line to standard output and, in a workflow, to the run summary. check lists the changes and writes nothing.
+function report(line) {
+	console.log(line);
+	// In a workflow, the run summary shows the line too.
+	if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${line}\n`);
+}
+
+// sync brings the board's items of each repository named to the status the rules give them, or lists the changes alone
+// where write is false.
+async function sync(names, write) {
+	const [owner, number] = process.env.PROJECT.split("/");
+	const project = await board(owner, Number(number));
+
+	// Each repository compares its own issues with its own items on the board.
+	for (const name of names) {
+		const { milestones, issues } = await repository(name);
+		const items = project.items.filter((item) => item.repository === name);
+		const list = changes({ milestones, issues, items });
+		report(`${name}: ${list.length} changes`);
+
+		// Each change adds the issue where the board lacks it, then sets its status, where the run writes.
+		for (const change of list) {
+			report(`- ${name}#${change.number}: ${change.item ? "" : "added, "}${change.status}`);
+			// A check run lists the change and moves on.
+			if (!write) continue;
+			const option = project.options.get(change.status);
+			// A status the board lacks stops the run, as the rules and the board must agree.
+			if (!option) throw new Error(`The board's Status field has no option ${change.status}.`);
+			const item = change.item ?? (await graphql(addMutation, { project: project.id, content: change.content })).addProjectV2ItemById.item.id;
+			await graphql(setMutation, { project: project.id, item, field: project.field, option });
+		}
+	}
+}
+
+const [command, ...names] = process.argv.slice(2);
+// check and sync are the commands, and each needs at least one repository.
+if (!["check", "sync"].includes(command) || names.length === 0) {
+	console.error("usage: node project.mjs check|sync owner/repository...");
+	process.exit(2);
+}
+await sync(names, command === "sync");

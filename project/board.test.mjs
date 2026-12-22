@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { changes } from "./board.mjs";
+import { draft, far, issue, item, near, ready, snapshot, undated } from "./fixture.mjs";
+
+// An open issue in the milestone due first is planned for the next release.
+test("issue in the milestone due first is Todo", () => {
+	const state = snapshot({ issues: [issue(1, { milestone: near.title })], items: [item(1, "Backlog")] });
+
+	const got = changes(state);
+
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "Todo" }]);
+});
+
+// An open issue in a milestone due later waits in the backlog.
+test("issue in a later milestone is Backlog", () => {
+	const state = snapshot({ issues: [issue(1, { milestone: far.title })], items: [item(1, "Todo")] });
+
+	const got = changes(state);
+
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "Backlog" }]);
+});
+
+// An open issue without a milestone waits in the backlog.
+test("issue without a milestone is Backlog", () => {
+	const state = snapshot({ issues: [issue(1)], items: [item(1, "Todo")] });
+
+	const got = changes(state);
+
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "Backlog" }]);
+});
+
+// A milestone without a due date keeps its issues in the backlog, even as the only one.
+test("issue in an undated milestone is Backlog", () => {
+	const state = snapshot({
+		milestones: [undated],
+		issues: [issue(1, { milestone: undated.title })],
+		items: [item(1, "Todo")],
+	});
+
+	const got = changes(state);
+
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "Backlog" }]);
+});
+
+// An open issue that a draft pull request closes is in progress.
+test("issue with a draft pull request is In Progress", () => {
+	const state = snapshot({ issues: [issue(1, { pulls: [draft] })], items: [item(1, "Backlog")] });
+
+	const got = changes(state);
+
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "In Progress" }]);
+});
+
+// An open issue that a ready pull request closes is in review, whatever drafts it has besides.
+test("issue with a ready pull request is In review", () => {
+	const state = snapshot({ issues: [issue(1, { pulls: [draft, ready] })], items: [item(1, "Todo")] });
+
+	const got = changes(state);
+
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "In review" }]);
+});
+
+// A closed issue on the board is done.
+test("closed issue is Done", () => {
+	const state = snapshot({ items: [item(1, "In review", "CLOSED")] });
+
+	const got = changes(state);
+
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "Done" }]);
+});
+
+// An open issue of a person that the board lacks joins it with its status.
+test("issue missing from the board is added", () => {
+	const state = snapshot({ issues: [issue(1, { milestone: near.title })] });
+
+	const got = changes(state);
+
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: null, status: "Todo" }]);
+});
+
+// An open issue a bot opened, such as a dependency dashboard, stays off the board.
+test("issue of a bot stays off the board", () => {
+	const state = snapshot({ issues: [issue(1, { author: "Bot" })] });
+
+	const got = changes(state);
+
+	assert.deepEqual(got, []);
+});
+
+// Items whose status already follows the rules need no change.
+test("board that follows the rules has no changes", () => {
+	const state = snapshot({
+		issues: [issue(1, { milestone: near.title }), issue(2)],
+		items: [item(1, "Todo"), item(2, "Backlog"), item(3, "Done", "CLOSED")],
+	});
+
+	const got = changes(state);
+
+	assert.deepEqual(got, []);
+});
+
+// Changes come in the order of the issue numbers, so the run summary reads in order.
+test("changes are sorted by issue number", () => {
+	const state = snapshot({ issues: [issue(2), issue(1)] });
+
+	const got = changes(state);
+
+	assert.deepEqual(
+		got.map((change) => change.number),
+		[1, 2],
+	);
+});

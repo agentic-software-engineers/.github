@@ -1,0 +1,92 @@
+name: Project
+
+# Keeps the organization's board equal to the issues of the calling repository, or of every repository
+# renovate/global.json names where the caller asks for all. It is the board's only writer, so every status follows
+# project/board.mjs.
+on:
+  workflow_call:
+    inputs:
+      all:
+        description: "Sync every repository of the global config"
+        default: false
+        type: boolean
+      client-id:
+        description: "Client id of the app that writes the board"
+        required: true
+        type: string
+    secrets:
+      private-key:
+        description: "Private key of the app that writes the board"
+        required: true
+
+# One run per repository at a time, so the newest state lands last.
+concurrency:
+  group: project-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A pull request from a fork carries no secrets, so the next event of the repository brings the board along.
+    if: ${{ !github.event.pull_request.head.repo.fork }}
+    # The app token carries the rights, so the built-in token only reads the shared files.
+    permissions:
+      contents: read
+    steps:
+      # Check out the board rules and the repository list at the commit the caller pinned.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            project
+            renovate
+
+      # Name the repositories to sync: every one of the global config where the caller asks for all, else its own.
+      - name: Repositories
+        id: repos
+        env:
+          ALL: ${{ inputs.all }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ "$ALL" = true ]; then
+            echo "full=$(jq -r '.repositories | join(" ")' renovate/global.json)" >> "$GITHUB_OUTPUT"
+            echo "names=$(jq -r '.repositories | map(split("/")[1]) | join(",")' renovate/global.json)" >> "$GITHUB_OUTPUT"
+          else
+            echo "full=$REPOSITORY" >> "$GITHUB_OUTPUT"
+            echo "names=${REPOSITORY#*/}" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Act as the release app, which reads those repositories and writes the organization's board.
+      - name: App token
+        id: app-token
+        # Pinned to a commit: a tag can move, a commit stays fixed.
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ inputs.client-id }}
+          private-key: ${{ secrets.private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.repos.outputs.names }}
+          permission-issues: read
+          permission-pull-requests: read
+          permission-organization-projects: write
+
+      # Provide the Node runtime the board rules run on.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+
+      # Bring each item of those repositories to the status the rules give it.
+      - name: Sync
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PROJECT: ${{ github.repository_owner }}/8
+          REPOSITORIES: ${{ steps.repos.outputs.full }}
+        run: |
+          # The names split into one argument each.
+          # shellcheck disable=SC2086
+          node project/project.mjs sync $REPOSITORIES
