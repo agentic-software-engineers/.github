@@ -1,0 +1,25 @@
+name: Board
+
+# Keeps the organization's board equal to this repository's issues after every change to an issue, pull request or
+# milestone, and to those of every repository renovate/global.json names on demand.
+on:
+  issues:
+    types: [opened, reopened, closed, milestoned, demilestoned, transferred]
+  pull_request:
+    types: [opened, reopened, closed, edited, ready_for_review, converted_to_draft]
+  milestone:
+    types: [created, opened, edited, closed, deleted]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/project.yaml
+    with:
+      all: ${{ github.event_name == 'workflow_dispatch' }}
+      client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+    secrets:
+      private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
