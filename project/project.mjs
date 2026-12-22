@@ -5,6 +5,7 @@
 //        node project.mjs check owner/repository...
 //        node project.mjs sync owner/repository...
 //        node project.mjs link owner/repository number
+//        node project.mjs recheck owner/repository issue workflow
 //
 // DESCRIPTION
 //        Reads each repository's open milestones, its open issues with the pull requests that close them, and the
@@ -14,13 +15,15 @@
 //        change goes to standard output and, in a workflow, to the run summary. check lists the changes and writes
 //        nothing. link passes where the pull request numbered may merge by the rules of board.mjs: unless a bot opened
 //        it, it closes an issue that carries a label, a milestone and an assignee. It fails naming each gap otherwise.
+//        recheck runs the newest finished run of the workflow named again on each open pull request that closes the
+//        issue numbered, so a label, milestone or assignee added to the issue clears its pull requests' check.
 //
 // SEE ALSO
 //        board.mjs, ../.github/workflows/project.yaml
 
 import { appendFileSync } from "node:fs";
 
-import { changes, gaps } from "./board.mjs";
+import { changes, gaps, rerun } from "./board.mjs";
 
 const api = "https://api.github.com/graphql";
 
@@ -201,10 +204,46 @@ async function link(nameWithOwner, number) {
 	process.exit(1);
 }
 
+const issuePullsQuery = `query($owner: String!, $name: String!, $number: Int!) {
+	repository(owner: $owner, name: $name) { issue(number: $number) {
+		closedByPullRequestsReferences(first: 10, includeClosedPrs: false) { nodes { number headRefOid } }
+	} }
+}`;
+
+// rest sends one request to GitHub's REST API and gives its body, failing on any status outside 2xx.
+async function rest(method, path) {
+	const response = await fetch(`https://api.github.com/${path}`, {
+		method,
+		headers: { authorization: `Bearer ${process.env.GH_TOKEN}`, accept: "application/vnd.github+json" },
+	});
+	// A failed request stops the run with the API's words.
+	if (!response.ok) throw new Error(`GitHub REST ${method} ${path}: ${response.status} ${await response.text()}`);
+	return response.status === 204 || response.status === 201 ? null : response.json();
+}
+
+// recheck runs the issue check again on each open pull request that closes the issue, after the issue changed.
+async function recheck(nameWithOwner, number, workflow) {
+	const [owner, name] = nameWithOwner.split("/");
+	const pulls = (await graphql(issuePullsQuery, { owner, name, number })).repository.issue.closedByPullRequestsReferences.nodes;
+	// Each pull request that closes the issue takes the check again on its head.
+	for (const pull of pulls) {
+		const { workflow_runs: runs } = await rest("GET", `repos/${nameWithOwner}/actions/runs?head_sha=${pull.headRefOid}&event=pull_request&per_page=50`);
+		const id = rerun(runs, workflow);
+		// A run still going reads the new state itself, so only a finished one runs again.
+		if (id === null) continue;
+		await rest("POST", `repos/${nameWithOwner}/actions/runs/${id}/rerun`);
+		report(`${nameWithOwner}#${pull.number}: checks #${number} again in run ${id}.`);
+	}
+}
+
 const [command, ...args] = process.argv.slice(2);
 // link takes one repository and one pull request number.
 if (command === "link" && args.length === 2) {
 	await link(args[0], Number(args[1]));
+}
+// recheck takes one repository, one issue number and the caller's workflow name.
+else if (command === "recheck" && args.length === 3) {
+	await recheck(args[0], Number(args[1]), args[2]);
 }
 // check and sync take at least one repository.
 else if (["check", "sync"].includes(command) && args.length > 0) {
@@ -212,6 +251,6 @@ else if (["check", "sync"].includes(command) && args.length > 0) {
 }
 // Any other call prints how to call it.
 else {
-	console.error("usage: node project.mjs check|sync owner/repository... | link owner/repository number");
+	console.error("usage: node project.mjs check|sync owner/repository... | link owner/repository number | recheck owner/repository issue workflow");
 	process.exit(2);
 }

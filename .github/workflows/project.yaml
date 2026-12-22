@@ -56,6 +56,39 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
         run: node project/project.mjs link "$REPOSITORY" "$NUMBER"
 
+  recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # A label, milestone or assignee that changes on an issue checks the pull requests that close it again.
+    if: ${{ github.event_name == 'issues' && contains(fromJSON('["labeled","unlabeled","assigned","unassigned","milestoned","demilestoned"]'), github.event.action) }}
+    permissions:
+      actions: write
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      # Check out the rules at the commit the caller pinned.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: project
+
+      # Provide the Node runtime the rules run on.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+
+      # Run the newest finished run of the caller's workflow again on each open pull request that closes the issue.
+      - name: Check again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          WORKFLOW: ${{ github.workflow }}
+        run: node project/project.mjs recheck "$REPOSITORY" "$ISSUE" "$WORKFLOW"
+
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 10

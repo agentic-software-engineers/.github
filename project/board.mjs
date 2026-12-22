@@ -64,3 +64,12 @@ export function gaps({ author, closes }) {
 		...(issue.assignees.length ? [] : [`#${issue.number} has no assignee`]),
 	]);
 }
+
+// rerun picks the run to check a pull request again after its issue changed: the newest run of the workflow named,
+// where it finished, and none where the newest still runs, since that one reads the issue's new state itself.
+export function rerun(runs, workflow) {
+	const own = runs.filter((run) => run.name === workflow);
+	own.sort((a, b) => b.created_at.localeCompare(a.created_at));
+	// A finished newest run checks again, and a running one already reads the new state.
+	return own[0]?.status === "completed" ? own[0].id : null;
+}

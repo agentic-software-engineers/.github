@@ -4,8 +4,9 @@ name: Board
 # repository's issues after every change to an issue, pull request or milestone, and to those of every repository
 # renovate/global.json names on demand.
 on:
+  # A label, milestone or assignee that changes on an issue checks the pull requests that close it again.
   issues:
-    types: [opened, reopened, closed, milestoned, demilestoned, transferred]
+    types: [opened, reopened, closed, labeled, unlabeled, assigned, unassigned, milestoned, demilestoned, transferred]
   # Every new commit of a pull request takes the issue check again, as a required check reports per commit.
   pull_request:
     types: [opened, synchronize, reopened, closed, edited, ready_for_review, converted_to_draft]
@@ -19,7 +20,9 @@ permissions: {}
 jobs:
   project:
     permissions:
+      actions: write
       contents: read
+      issues: read
       pull-requests: read
     uses: $/.github/workflows/project.yaml
     with:
