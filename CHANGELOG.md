@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.11](https://github.com/agentic-software-engineers/.github/compare/v0.1.10...v0.1.11) (2026-12-22)
+
+
+### Features
+
+* **repo:** check pull requests again when their issue changes ([#92](https://github.com/agentic-software-engineers/.github/issues/92)) ([@hansehart](https://github.com/hansehart)) ([040a57b](https://github.com/agentic-software-engineers/.github/commit/040a57b431270fa326982476c1b2ab6a3788b3b4))
+
 ## [0.1.10](https://github.com/agentic-software-engineers/.github/compare/v0.1.9...v0.1.10) (2026-12-22)
 
 
