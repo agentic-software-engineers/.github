@@ -4,6 +4,7 @@
 // SYNOPSIS
 //        node project.mjs check owner/repository...
 //        node project.mjs sync owner/repository...
+//        node project.mjs link owner/repository number
 //
 // DESCRIPTION
 //        Reads each repository's open milestones, its open issues with the pull requests that close them, and the
@@ -11,14 +12,15 @@
 //        issue of a bot off it, and sets every status by the rules of board.mjs, the board's only writer. The token in
 //        GH_TOKEN reads the repositories and writes the project, and PROJECT names the board as owner/number. Each
 //        change goes to standard output and, in a workflow, to the run summary. check lists the changes and writes
-//        nothing.
+//        nothing. link passes where the pull request numbered may merge by the rules of board.mjs, closing an issue
+//        unless a bot opened it, and fails with the step that fixes it otherwise.
 //
 // SEE ALSO
 //        board.mjs, ../.github/workflows/project.yaml
 
 import { appendFileSync } from "node:fs";
 
-import { changes } from "./board.mjs";
+import { changes, linked } from "./board.mjs";
 
 const api = "https://api.github.com/graphql";
 
@@ -167,10 +169,38 @@ async function sync(names, write) {
 	}
 }
 
-const [command, ...names] = process.argv.slice(2);
-// check and sync are the commands, and each needs at least one repository.
-if (!["check", "sync"].includes(command) || names.length === 0) {
-	console.error("usage: node project.mjs check|sync owner/repository...");
+const pullQuery = `query($owner: String!, $name: String!, $number: Int!) {
+	repository(owner: $owner, name: $name) { pullRequest(number: $number) {
+		author { __typename }
+		closingIssuesReferences(first: 10) { nodes { number } }
+	} }
+}`;
+
+// link passes where the pull request may merge by the rules, and names the issue it closes, or the step that links one.
+async function link(nameWithOwner, number) {
+	const [owner, name] = nameWithOwner.split("/");
+	const pull = (await graphql(pullQuery, { owner, name, number })).repository.pullRequest;
+	const closes = pull.closingIssuesReferences.nodes.map((issue) => issue.number);
+	// A pull request that may merge names what it closes.
+	if (linked({ author: pull.author?.__typename ?? "User", closes })) {
+		report(`${nameWithOwner}#${number}: closes ${closes.length ? closes.map((n) => `#${n}`).join(", ") : "nothing, as a bot opened it"}.`);
+		return;
+	}
+	report(`${nameWithOwner}#${number}: links no issue. Start from an issue and add "Closes #<number>" to the description.`);
+	process.exit(1);
+}
+
+const [command, ...args] = process.argv.slice(2);
+// link takes one repository and one pull request number.
+if (command === "link" && args.length === 2) {
+	await link(args[0], Number(args[1]));
+}
+// check and sync take at least one repository.
+else if (["check", "sync"].includes(command) && args.length > 0) {
+	await sync(args, command === "sync");
+}
+// Any other call prints how to call it.
+else {
+	console.error("usage: node project.mjs check|sync owner/repository... | link owner/repository number");
 	process.exit(2);
 }
-await sync(names, command === "sync");
