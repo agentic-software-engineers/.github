@@ -20,9 +20,10 @@ on:
         description: "Private key of the app that writes the board"
         required: true
 
-# One run per repository at a time, so the newest state lands last.
+# One run per repository at a time, so the newest state lands last, and a run for all repositories in a group of its
+# own, so an event of one repository leaves it queued.
 concurrency:
-  group: project-${{ github.repository }}
+  group: project-${{ inputs.all && 'all' || github.repository }}
   cancel-in-progress: false
 
 permissions: {}
