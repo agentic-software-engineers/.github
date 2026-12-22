@@ -20,11 +20,6 @@ on:
         description: "Private key of the app that writes the board"
         required: true
 
-# One run per repository at a time, so the newest state lands last.
-concurrency:
-  group: project-${{ github.repository }}
-  cancel-in-progress: false
-
 permissions: {}
 
 jobs:
@@ -64,6 +59,11 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # One sync per repository at a time, so the newest state lands last, and a sync for all repositories in a group of
+    # its own, so an event of one repository leaves it queued. The issue check stays outside, so no sync replaces it.
+    concurrency:
+      group: project-${{ inputs.all && 'all' || github.repository }}
+      cancel-in-progress: false
     # A pull request from a fork carries no secrets, so the next event of the repository brings the board along, and
     # the merge queue changes no issue.
     if: ${{ github.event_name != 'merge_group' && !github.event.pull_request.head.repo.fork }}
