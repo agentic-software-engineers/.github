@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.10](https://github.com/agentic-software-engineers/.github/compare/v0.1.9...v0.1.10) (2026-12-22)
+
+
+### Features
+
+* **repo:** check that each pull request of a person closes an issue ([#86](https://github.com/agentic-software-engineers/.github/issues/86)) ([@hansehart](https://github.com/hansehart)) ([897afba](https://github.com/agentic-software-engineers/.github/commit/897afba0fbf55a40c19b8a154cfaf0a8da09ddc2))
+* **repo:** require label, milestone and assignee on closed issues ([#88](https://github.com/agentic-software-engineers/.github/issues/88)) ([@hansehart](https://github.com/hansehart)) ([4f5f620](https://github.com/agentic-software-engineers/.github/commit/4f5f6201b0e9e24e5dafdff68534e805daf38b8b))
+* **repo:** take issues of bots off the project board ([#81](https://github.com/agentic-software-engineers/.github/issues/81)) ([@hansehart](https://github.com/hansehart)) ([fb55fca](https://github.com/agentic-software-engineers/.github/commit/fb55fcae55bca7a8ac588be84b5f5f13296edca7))
+
 ## [0.1.9](https://github.com/agentic-software-engineers/.github/compare/v0.1.8...v0.1.9) (2026-12-22)
 
 
