@@ -7,10 +7,11 @@
 //
 // DESCRIPTION
 //        Reads each repository's open milestones, its open issues with the pull requests that close them, and the
-//        board's items of that repository. It then adds every open issue of a person the board lacks and sets every
-//        status by the rules of board.mjs, the board's only writer. The token in GH_TOKEN reads the repositories and
-//        writes the project, and PROJECT names the board as owner/number. Each change goes to standard output and,
-//        in a workflow, to the run summary. check lists the changes and writes nothing.
+//        board's items of that repository. It then adds every open issue of a person the board lacks, takes every
+//        issue of a bot off it, and sets every status by the rules of board.mjs, the board's only writer. The token in
+//        GH_TOKEN reads the repositories and writes the project, and PROJECT names the board as owner/number. Each
+//        change goes to standard output and, in a workflow, to the run summary. check lists the changes and writes
+//        nothing.
 //
 // SEE ALSO
 //        board.mjs, ../.github/workflows/project.yaml
@@ -56,7 +57,7 @@ const boardQuery = `query($owner: String!, $number: Int!, $after: String) {
 			nodes {
 				id
 				fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
-				content { ... on Issue { id number state repository { nameWithOwner } } }
+				content { ... on Issue { id number state author { __typename } repository { nameWithOwner } } }
 			}
 		}
 	} }
@@ -81,6 +82,10 @@ const addMutation = `mutation($project: ID!, $content: ID!) {
 	addProjectV2ItemById(input: { projectId: $project, contentId: $content }) { item { id } }
 }`;
 
+const removeMutation = `mutation($project: ID!, $item: ID!) {
+	deleteProjectV2Item(input: { projectId: $project, itemId: $item }) { deletedItemId }
+}`;
+
 const setMutation = `mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
 	updateProjectV2ItemFieldValue(input: {
 		projectId: $project, itemId: $item, fieldId: $field, value: { singleSelectOptionId: $option }
@@ -98,7 +103,12 @@ async function board(owner, number) {
 			id: node.id,
 			status: node.fieldValueByName?.name ?? null,
 			repository: node.content.repository.nameWithOwner,
-			issue: { id: node.content.id, number: node.content.number, state: node.content.state },
+			issue: {
+				id: node.content.id,
+				number: node.content.number,
+				state: node.content.state,
+				author: node.content.author?.__typename ?? "User",
+			},
 		}));
 	return { id: head.id, field: head.field.id, options, items };
 }
@@ -140,9 +150,14 @@ async function sync(names, write) {
 
 		// Each change adds the issue where the board lacks it, then sets its status, where the run writes.
 		for (const change of list) {
-			report(`- ${name}#${change.number}: ${change.item ? "" : "added, "}${change.status}`);
+			report(`- ${name}#${change.number}: ${change.status === null ? "removed" : `${change.item ? "" : "added, "}${change.status}`}`);
 			// A check run lists the change and moves on.
 			if (!write) continue;
+			// An item without a status leaves the board.
+			if (change.status === null) {
+				await graphql(removeMutation, { project: project.id, item: change.item });
+				continue;
+			}
 			const option = project.options.get(change.status);
 			// A status the board lacks stops the run, as the rules and the board must agree.
 			if (!option) throw new Error(`The board's Status field has no option ${change.status}.`);
