@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { changes, gaps } from "./board.mjs";
+import { changes, gaps, rerun } from "./board.mjs";
 import { closed, draft, far, issue, item, near, ready, snapshot, undated } from "./fixture.mjs";
 
 // An open issue in the milestone due first is planned for the next release.
@@ -165,4 +165,30 @@ test("pull request of a bot has no gaps", () => {
 	const got = gaps(pull);
 
 	assert.deepEqual(got, []);
+});
+
+// A change to an issue checks each pull request that closes it again, through the newest finished run of the caller's
+// workflow on that pull request's head.
+test("newest finished run of the workflow is the one to run again", () => {
+	const runs = [
+		{ id: 1, name: "Board", status: "completed", created_at: "2000-01-01T00:00:00Z" },
+		{ id: 2, name: "Board", status: "completed", created_at: "2000-01-02T00:00:00Z" },
+		{ id: 3, name: "Lint commits", status: "completed", created_at: "2000-01-03T00:00:00Z" },
+	];
+
+	const got = rerun(runs, "Board");
+
+	assert.equal(got, 2);
+});
+
+// A run still going reads the issue's new state itself, so nothing runs again.
+test("a running run of the workflow needs no second run", () => {
+	const runs = [
+		{ id: 1, name: "Board", status: "completed", created_at: "2000-01-01T00:00:00Z" },
+		{ id: 2, name: "Board", status: "in_progress", created_at: "2000-01-02T00:00:00Z" },
+	];
+
+	const got = rerun(runs, "Board");
+
+	assert.equal(got, null);
 });
