@@ -1,12 +1,15 @@
 name: Board
 
-# Keeps the organization's board equal to this repository's issues after every change to an issue, pull request or
-# milestone, and to those of every repository renovate/global.json names on demand.
+# Checks that each pull request of a person closes an issue, and keeps the organization's board equal to this
+# repository's issues after every change to an issue, pull request or milestone, and to those of every repository
+# renovate/global.json names on demand.
 on:
   issues:
     types: [opened, reopened, closed, milestoned, demilestoned, transferred]
+  # Every new commit of a pull request takes the issue check again, as a required check reports per commit.
   pull_request:
-    types: [opened, reopened, closed, edited, ready_for_review, converted_to_draft]
+    types: [opened, synchronize, reopened, closed, edited, ready_for_review, converted_to_draft]
+  merge_group:
   milestone:
     types: [created, opened, edited, closed, deleted]
   workflow_dispatch:
@@ -14,9 +17,10 @@ on:
 permissions: {}
 
 jobs:
-  sync:
+  project:
     permissions:
       contents: read
+      pull-requests: read
     uses: $/.github/workflows/project.yaml
     with:
       all: ${{ github.event_name == 'workflow_dispatch' }}

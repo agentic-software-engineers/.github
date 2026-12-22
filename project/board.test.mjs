@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { changes } from "./board.mjs";
+import { changes, linked } from "./board.mjs";
 import { draft, far, issue, item, near, ready, snapshot, undated } from "./fixture.mjs";
 
 // An open issue in the milestone due first is planned for the next release.
@@ -129,4 +129,31 @@ test("changes are sorted by issue number", () => {
 		got.map((change) => change.number),
 		[1, 2],
 	);
+});
+
+// A pull request of a person that closes an issue may merge.
+test("pull request of a person that closes an issue is linked", () => {
+	const pull = { author: "User", closes: [7] };
+
+	const got = linked(pull);
+
+	assert.equal(got, true);
+});
+
+// A pull request of a person that closes no issue may not merge, as the board would not see its work.
+test("pull request of a person without an issue is unlinked", () => {
+	const pull = { author: "User", closes: [] };
+
+	const got = linked(pull);
+
+	assert.equal(got, false);
+});
+
+// A pull request of a bot, such as a dependency update or a release, may merge without an issue.
+test("pull request of a bot is linked without an issue", () => {
+	const pull = { author: "Bot", closes: [] };
+
+	const got = linked(pull);
+
+	assert.equal(got, true);
 });

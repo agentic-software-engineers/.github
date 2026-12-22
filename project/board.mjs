@@ -50,3 +50,9 @@ export function changes({ milestones, issues, items }) {
 
 	return result.sort((a, b) => a.number - b.number);
 }
+
+// linked tells whether a pull request may merge: a bot's always may, and a person's once it closes an issue, so the
+// board shows its work.
+export function linked({ author, closes }) {
+	return author === "Bot" || closes.length > 0;
+}
