@@ -51,8 +51,16 @@ export function changes({ milestones, issues, items }) {
 	return result.sort((a, b) => a.number - b.number);
 }
 
-// linked tells whether a pull request may merge: a bot's always may, and a person's once it closes an issue, so the
-// board shows its work.
-export function linked({ author, closes }) {
-	return author === "Bot" || closes.length > 0;
+// gaps names what keeps a pull request from merging: a bot's may always merge, and a person's once it closes an issue
+// that carries a label, a milestone and an assignee, so the board shows its work sorted, planned and owned.
+export function gaps({ author, closes }) {
+	// A bot's pull request, such as a dependency update or a release, merges as it is.
+	if (author === "Bot") return [];
+	// A person's pull request starts from an issue.
+	if (closes.length === 0) return ["closes no issue"];
+	return closes.flatMap((issue) => [
+		...(issue.labels.length ? [] : [`#${issue.number} has no label`]),
+		...(issue.milestone ? [] : [`#${issue.number} has no milestone`]),
+		...(issue.assignees.length ? [] : [`#${issue.number} has no assignee`]),
+	]);
 }

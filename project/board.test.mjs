@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { changes, linked } from "./board.mjs";
-import { draft, far, issue, item, near, ready, snapshot, undated } from "./fixture.mjs";
+import { changes, gaps } from "./board.mjs";
+import { closed, draft, far, issue, item, near, ready, snapshot, undated } from "./fixture.mjs";
 
 // An open issue in the milestone due first is planned for the next release.
 test("issue in the milestone due first is Todo", () => {
@@ -131,29 +131,38 @@ test("changes are sorted by issue number", () => {
 	);
 });
 
-// A pull request of a person that closes an issue may merge.
-test("pull request of a person that closes an issue is linked", () => {
-	const pull = { author: "User", closes: [7] };
+// A pull request of a person that closes a sorted, planned and owned issue may merge.
+test("pull request closing a complete issue has no gaps", () => {
+	const pull = { author: "User", closes: [closed(7)] };
 
-	const got = linked(pull);
+	const got = gaps(pull);
 
-	assert.equal(got, true);
+	assert.deepEqual(got, []);
 });
 
 // A pull request of a person that closes no issue may not merge, as the board would not see its work.
-test("pull request of a person without an issue is unlinked", () => {
+test("pull request of a person without an issue has a gap", () => {
 	const pull = { author: "User", closes: [] };
 
-	const got = linked(pull);
+	const got = gaps(pull);
 
-	assert.equal(got, false);
+	assert.deepEqual(got, ["closes no issue"]);
+});
+
+// Each issue a pull request closes carries a label, a milestone and an assignee, and every missing one is named.
+test("issue without label, milestone and assignee names all three", () => {
+	const pull = { author: "User", closes: [closed(7, { labels: [], milestone: null, assignees: [] })] };
+
+	const got = gaps(pull);
+
+	assert.deepEqual(got, ["#7 has no label", "#7 has no milestone", "#7 has no assignee"]);
 });
 
 // A pull request of a bot, such as a dependency update or a release, may merge without an issue.
-test("pull request of a bot is linked without an issue", () => {
+test("pull request of a bot has no gaps", () => {
 	const pull = { author: "Bot", closes: [] };
 
-	const got = linked(pull);
+	const got = gaps(pull);
 
-	assert.equal(got, true);
+	assert.deepEqual(got, []);
 });

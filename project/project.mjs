@@ -12,15 +12,15 @@
 //        issue of a bot off it, and sets every status by the rules of board.mjs, the board's only writer. The token in
 //        GH_TOKEN reads the repositories and writes the project, and PROJECT names the board as owner/number. Each
 //        change goes to standard output and, in a workflow, to the run summary. check lists the changes and writes
-//        nothing. link passes where the pull request numbered may merge by the rules of board.mjs, closing an issue
-//        unless a bot opened it, and fails with the step that fixes it otherwise.
+//        nothing. link passes where the pull request numbered may merge by the rules of board.mjs: unless a bot opened
+//        it, it closes an issue that carries a label, a milestone and an assignee. It fails naming each gap otherwise.
 //
 // SEE ALSO
 //        board.mjs, ../.github/workflows/project.yaml
 
 import { appendFileSync } from "node:fs";
 
-import { changes, linked } from "./board.mjs";
+import { changes, gaps } from "./board.mjs";
 
 const api = "https://api.github.com/graphql";
 
@@ -172,21 +172,32 @@ async function sync(names, write) {
 const pullQuery = `query($owner: String!, $name: String!, $number: Int!) {
 	repository(owner: $owner, name: $name) { pullRequest(number: $number) {
 		author { __typename }
-		closingIssuesReferences(first: 10) { nodes { number } }
+		closingIssuesReferences(first: 10) { nodes {
+			number
+			labels(first: 1) { nodes { name } }
+			milestone { title }
+			assignees(first: 1) { nodes { login } }
+		} }
 	} }
 }`;
 
-// link passes where the pull request may merge by the rules, and names the issue it closes, or the step that links one.
+// link passes where the pull request may merge by the rules, naming the issues it closes, and fails naming each gap.
 async function link(nameWithOwner, number) {
 	const [owner, name] = nameWithOwner.split("/");
 	const pull = (await graphql(pullQuery, { owner, name, number })).repository.pullRequest;
-	const closes = pull.closingIssuesReferences.nodes.map((issue) => issue.number);
-	// A pull request that may merge names what it closes.
-	if (linked({ author: pull.author?.__typename ?? "User", closes })) {
-		report(`${nameWithOwner}#${number}: closes ${closes.length ? closes.map((n) => `#${n}`).join(", ") : "nothing, as a bot opened it"}.`);
+	const closes = pull.closingIssuesReferences.nodes.map((issue) => ({
+		number: issue.number,
+		labels: issue.labels.nodes.map((label) => label.name),
+		milestone: issue.milestone?.title ?? null,
+		assignees: issue.assignees.nodes.map((user) => user.login),
+	}));
+	const found = gaps({ author: pull.author?.__typename ?? "User", closes });
+	// A pull request without gaps names what it closes.
+	if (found.length === 0) {
+		report(`${nameWithOwner}#${number}: closes ${closes.length ? closes.map((issue) => `#${issue.number}`).join(", ") : "nothing, as a bot opened it"}.`);
 		return;
 	}
-	report(`${nameWithOwner}#${number}: links no issue. Start from an issue and add "Closes #<number>" to the description.`);
+	report(`${nameWithOwner}#${number}: ${found.join(", ")}. Start from an issue with a label, a milestone and an assignee, and add "Closes #<number>" to the description.`);
 	process.exit(1);
 }
 

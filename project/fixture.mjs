@@ -22,3 +22,8 @@ export function item(number, status, state = "OPEN", author = "User") {
 export function snapshot({ milestones = [near, far, undated], issues = [], items = [] } = {}) {
 	return { milestones, issues, items };
 }
+
+// closed builds an issue a pull request closes, with a label, a milestone and an assignee unless the fields given say so.
+export function closed(number, fields = {}) {
+	return { number, labels: ["feature"], milestone: near.title, assignees: ["octocat"], ...fields };
+}
