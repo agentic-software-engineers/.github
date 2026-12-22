@@ -1,10 +1,9 @@
 name: Project
 
 # Checks that a pull request of a person closes an issue, and keeps the organization's board equal to the issues of the
-# calling repository, or of every repository
-# renovate/global.json names where the caller asks for all. It is the board's only writer, so every status follows
-# project/board.mjs. An issue that a pull request of another repository closes follows on its own repository's next
-# event or the next run for all.
+# calling repository, or of every repository renovate/global.json names where the caller asks for all. It is the
+# board's only writer, so every status follows project/board.mjs. An issue that a pull request of another repository
+# closes follows on its own repository's next event or the next run for all.
 on:
   workflow_call:
     inputs:
