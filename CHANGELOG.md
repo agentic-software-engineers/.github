@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.9](https://github.com/agentic-software-engineers/.github/compare/v0.1.8...v0.1.9) (2026-12-22)
+
+
+### Features
+
+* **repo:** keep the project board equal to the issues ([#77](https://github.com/agentic-software-engineers/.github/issues/77)) ([@hansehart](https://github.com/hansehart)) ([490eeee](https://github.com/agentic-software-engineers/.github/commit/490eeee5266d07f288a22ffede29863c19557f64))
+
 ## [0.1.8](https://github.com/agentic-software-engineers/.github/compare/v0.1.7...v0.1.8) (2026-12-20)
 
 
