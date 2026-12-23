@@ -2,6 +2,9 @@
   "$schema": "https://docs.renovatebot.com/renovate-global-schema.json",
   "platform": "github",
   "onboarding": false,
+  "allowedCommands": [
+    "^curl -fsSL -o CONTRIBUTING\\.md https://raw\\.githubusercontent\\.com/agentic-software-engineers/\\.github/[0-9a-f]{40}/CONTRIBUTING\\.md$"
+  ],
   "requireConfig": "required",
   "repositories": [
     "agentic-software-engineers/.github",
