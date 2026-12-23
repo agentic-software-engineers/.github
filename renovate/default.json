@@ -10,7 +10,7 @@
   "labels": ["bot:dependencies"],
   "semanticCommits": "enabled",
   "semanticCommitScope": "deps",
-  "commitMessageTopic": "dependency {{{replace '^[^@].*/' '' depName}}}",
+  "commitMessageTopic": "{{{replace '^(?:[^@].*/|@agentic-software-engineers/)' '' depName}}}",
   "separateMinorPatch": true,
   "prConcurrentLimit": 0,
   "prHourlyLimit": 0,
@@ -58,6 +58,12 @@
       "description": "Name each Go module by its last path segment without the major suffix, for the same limit.",
       "matchDatasources": ["go"],
       "commitMessageTopic": "module {{{replace '^.+/' '' (replace '/v[0-9]+$' '' depName)}}}"
+    },
+    {
+      "description": "Name each action and reusable workflow by its repository, for the same limit.",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action", "workflow"],
+      "commitMessageTopic": "{{{depName}}}"
     },
     {
       "description": "The pipeline, which no user ever runs.",
