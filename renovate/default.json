@@ -101,6 +101,18 @@
       "description": "release-please's action and its config schema update together.",
       "matchPackageNames": ["googleapis/release-please-action", "release-please"],
       "groupName": "release-please"
+    },
+    {
+      "description": "The Repository check compares CONTRIBUTING.md with the shared one at the commit its workflow pins, so the text moves with that pin in the same commit.",
+      "matchFileNames": [".github/workflows/repository.yaml"],
+      "matchPackageNames": ["agentic-software-engineers/.github"],
+      "postUpgradeTasks": {
+        "commands": [
+          "curl -fsSL -o CONTRIBUTING.md https://raw.githubusercontent.com/agentic-software-engineers/.github/{{{newDigest}}}/CONTRIBUTING.md"
+        ],
+        "fileFilters": ["CONTRIBUTING.md"],
+        "executionMode": "update"
+      }
     }
   ]
 }
