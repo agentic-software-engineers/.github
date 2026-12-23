@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.12](https://github.com/agentic-software-engineers/.github/compare/v0.1.11...v0.1.12) (2026-12-23)
+
+
+### Features
+
+* **renovate:** bring CONTRIBUTING.md along with each pin bump ([#97](https://github.com/agentic-software-engineers/.github/issues/97)) ([@hansehart](https://github.com/hansehart)) ([199617d](https://github.com/agentic-software-engineers/.github/commit/199617d3a775f2eba98e3ae6db64430cc9db14da))
+
+
+### Bug Fixes
+
+* **renovate:** keep dependency headers within the limit ([#100](https://github.com/agentic-software-engineers/.github/issues/100)) ([@hansehart](https://github.com/hansehart)) ([311a4f6](https://github.com/agentic-software-engineers/.github/commit/311a4f6510107c25cc75b84fb088a86102ba2dea))
+
 ## [0.1.11](https://github.com/agentic-software-engineers/.github/compare/v0.1.10...v0.1.11) (2026-12-22)
 
 
