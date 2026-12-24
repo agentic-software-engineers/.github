@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.14](https://github.com/agentic-software-engineers/.github/compare/v0.1.13...v0.1.14) (2026-12-24)
+
+
+### Features
+
+* **repo:** show an issue in progress from its linked branch ([#110](https://github.com/agentic-software-engineers/.github/issues/110)) ([@hansehart](https://github.com/hansehart)) ([95a123a](https://github.com/agentic-software-engineers/.github/commit/95a123aea9d1e2a78c1e9cf6281e5ad98c19b370))
+
 ## [0.1.13](https://github.com/agentic-software-engineers/.github/compare/v0.1.12...v0.1.13) (2026-12-24)
 
 
