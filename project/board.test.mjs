@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { changes, gaps, rerun } from "./board.mjs";
-import { closed, draft, far, issue, item, near, ready, snapshot, undated } from "./fixture.mjs";
+import { branch, closed, draft, far, issue, item, near, ready, snapshot, undated } from "./fixture.mjs";
 
 // An open issue in the milestone due first is planned for the next release.
 test("issue in the milestone due first is Todo", () => {
@@ -60,6 +60,42 @@ test("issue with a ready pull request is In review", () => {
 	const got = changes(state);
 
 	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "In review" }]);
+});
+
+// An open issue with a linked branch and no pull request yet is in progress.
+test("issue with a linked branch is In Progress", () => {
+	const state = snapshot({
+		issues: [issue(1, { milestone: near.title, branches: [branch] })],
+		items: [item(1, "Todo")],
+	});
+
+	const got = changes(state);
+
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "In Progress" }]);
+});
+
+// An open issue with a linked branch and a ready pull request is in review.
+test("issue with a linked branch and a ready pull request is In review", () => {
+	const state = snapshot({
+		issues: [issue(1, { branches: [branch], pulls: [ready] })],
+		items: [item(1, "In Progress")],
+	});
+
+	const got = changes(state);
+
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "In review" }]);
+});
+
+// An open issue whose linked branch is gone takes its status from its milestone again.
+test("issue without a linked branch follows its milestone", () => {
+	const state = snapshot({
+		issues: [issue(1, { milestone: near.title, branches: [] })],
+		items: [item(1, "In Progress")],
+	});
+
+	const got = changes(state);
+
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "Todo" }]);
 });
 
 // A closed issue on the board is done.

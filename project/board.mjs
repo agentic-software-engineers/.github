@@ -7,13 +7,13 @@ function next(milestones) {
 	return dated[0]?.title ?? null;
 }
 
-// status gives an open issue its status: a ready pull request puts it in review, a draft in progress, and otherwise its
-// milestone tells the next release from later ones.
+// status gives an open issue its status: a ready pull request puts it in review, a draft or a linked branch in
+// progress, and otherwise its milestone tells the next release from later ones.
 function status(issue, nextTitle) {
 	// A ready pull request waits for review.
 	if (issue.pulls.some((pull) => pull.state === "OPEN" && !pull.isDraft)) return "In review";
-	// A draft pull request means work in progress.
-	if (issue.pulls.some((pull) => pull.state === "OPEN")) return "In Progress";
+	// A draft pull request or a linked branch means work in progress.
+	if (issue.pulls.some((pull) => pull.state === "OPEN") || issue.branches.length > 0) return "In Progress";
 	// The milestone due first is the next release.
 	if (nextTitle && issue.milestone === nextTitle) return "Todo";
 	return "Backlog";

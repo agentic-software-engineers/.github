@@ -1,8 +1,8 @@
 name: Board
 
 # Checks that each pull request of a person closes an issue, and keeps the organization's board equal to this
-# repository's issues after every change to an issue, pull request or milestone, and to those of every repository
-# renovate/global.json names on demand.
+# repository's issues after every change to an issue, branch, pull request or milestone, and to those of every
+# repository renovate/global.json names on demand.
 on:
   # A label, milestone or assignee that changes on an issue checks the pull requests that close it again.
   issues:
@@ -10,6 +10,9 @@ on:
   # Every new commit of a pull request takes the issue check again, as a required check reports per commit.
   pull_request:
     types: [opened, synchronize, reopened, closed, edited, ready_for_review, converted_to_draft]
+  # A branch that appears or leaves, such as the one an issue links, moves the issue in or out of progress.
+  create:
+  delete:
   merge_group:
   milestone:
     types: [created, opened, edited, closed, deleted]
