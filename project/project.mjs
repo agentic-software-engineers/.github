@@ -8,15 +8,16 @@
 //        node project.mjs recheck owner/repository issue workflow
 //
 // DESCRIPTION
-//        Reads each repository's open milestones, its open issues with the pull requests that close them, and the
-//        board's items of that repository. It then adds every open issue of a person the board lacks, takes every
-//        issue of a bot off it, and sets every status by the rules of board.mjs, the board's only writer. The token in
-//        GH_TOKEN reads the repositories and writes the project, and PROJECT names the board as owner/number. Each
-//        change goes to standard output and, in a workflow, to the run summary. check lists the changes and writes
-//        nothing. link passes where the pull request numbered may merge by the rules of board.mjs: unless a bot opened
-//        it, it closes an issue that carries a label, a milestone and an assignee. It fails naming each gap otherwise.
-//        recheck runs the newest finished run of the workflow named again on each open pull request that closes the
-//        issue numbered, so a label, milestone or assignee added to the issue clears its pull requests' check.
+//        Reads each repository's open milestones, its open issues with their linked branches and the pull requests
+//        that close them, and the board's items of that repository. It then adds every open issue of a person the
+//        board lacks, takes every issue of a bot off it, and sets every status by the rules of board.mjs, the board's
+//        only writer. The token in GH_TOKEN reads the repositories and writes the project, and PROJECT names the board
+//        as owner/number. Each change goes to standard output and, in a workflow, to the run summary. check lists the
+//        changes and writes nothing. link passes where the pull request numbered may merge by the rules of board.mjs:
+//        unless a bot opened it, it closes an issue that carries a label, a milestone and an assignee. It fails naming
+//        each gap otherwise. recheck runs the newest finished run of the workflow named again on each open pull
+//        request that closes the issue numbered, so a label, milestone or assignee added to the issue clears its pull
+//        requests' check.
 //
 // SEE ALSO
 //        board.mjs, ../.github/workflows/project.yaml
@@ -77,6 +78,7 @@ const issuesQuery = `query($owner: String!, $name: String!, $after: String) {
 				id number
 				author { __typename }
 				milestone { title }
+				linkedBranches(first: 10) { nodes { ref { name } } }
 				closedByPullRequestsReferences(first: 20) { nodes { isDraft state } }
 			}
 		}
@@ -128,6 +130,8 @@ async function repository(nameWithOwner) {
 		number: node.number,
 		author: node.author?.__typename ?? "User",
 		milestone: node.milestone?.title ?? null,
+		// A linked branch without a ref was deleted, so only the branches that exist count.
+		branches: node.linkedBranches.nodes.flatMap((link) => (link.ref ? [link.ref.name] : [])),
 		pulls: node.closedByPullRequestsReferences.nodes,
 	}));
 	return { milestones: head.milestones.nodes, issues };

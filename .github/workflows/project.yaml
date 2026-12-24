@@ -139,6 +139,7 @@ jobs:
           private-key: ${{ secrets.private-key }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ steps.repos.outputs.names }}
+          permission-contents: read
           permission-issues: read
           permission-pull-requests: read
           permission-organization-projects: write

@@ -8,9 +8,12 @@ export const undated = { title: "Unplanned", dueOn: null };
 export const draft = { isDraft: true, state: "OPEN" };
 export const ready = { isDraft: false, state: "OPEN" };
 
-// issue builds an open issue of a person, with no milestone and no pull request unless the fields given say so.
+export const branch = "feature/example";
+
+// issue builds an open issue of a person, with no milestone, no linked branch and no pull request unless the fields
+// given say so.
 export function issue(number, fields = {}) {
-	return { id: `I_${number}`, number, author: "User", milestone: null, pulls: [], ...fields };
+	return { id: `I_${number}`, number, author: "User", milestone: null, branches: [], pulls: [], ...fields };
 }
 
 // item builds the board item of the issue numbered, with the status, issue state and author kind given.
