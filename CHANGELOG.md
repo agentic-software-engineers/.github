@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.13](https://github.com/agentic-software-engineers/.github/compare/v0.1.12...v0.1.13) (2026-12-24)
+
+
+### Features
+
+* **repo:** check each README's tagline against artwork's list ([@hansehart](https://github.com/hansehart)) ([c441e1d](https://github.com/agentic-software-engineers/.github/commit/c441e1d68652317ee3c71ab49f41bf7f2f1ef4ff))
+
 ## [0.1.12](https://github.com/agentic-software-engineers/.github/compare/v0.1.11...v0.1.12) (2026-12-23)
 
 
