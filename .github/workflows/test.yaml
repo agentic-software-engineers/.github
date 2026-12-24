@@ -28,4 +28,4 @@ jobs:
           node-version: 26.15.1
 
       # Run every test beside the scripts with Node's own runner.
-      - run: node --test project/
+      - run: node --test project/ readme/

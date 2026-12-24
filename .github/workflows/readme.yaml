@@ -1,0 +1,58 @@
+name: README
+
+# Checks that the calling repository's README shows the tagline artwork's shared list holds for it, at the artwork
+# commit readme/artwork.commit names, and the same for this repository on each of its own pull requests.
+on:
+  workflow_call:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  tagline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Check out the README the tagline appears in.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: README.md
+          sparse-checkout-cone-mode: false
+
+      # Check out the check at the commit the caller pinned.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .shared
+          persist-credentials: false
+          sparse-checkout: readme
+
+      # Read the artwork commit whose list every README follows.
+      - name: Artwork commit
+        id: artwork
+        run: echo "commit=$(cat .shared/readme/artwork.commit)" >> "$GITHUB_OUTPUT"
+
+      # Check out the shared list of taglines at that commit.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: agentic-software-engineers/artwork
+          ref: ${{ steps.artwork.outputs.commit }}
+          path: .artwork
+          persist-credentials: false
+          sparse-checkout: projects/taglines.json
+          sparse-checkout-cone-mode: false
+
+      # Provide the Node runtime the check runs on.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+
+      # Compare the README's tagline with the shared one and name both where they differ.
+      - name: Check tagline
+        env:
+          REPOSITORY: ${{ github.event.repository.name }}
+        run: node .shared/readme/readme.mjs check README.md .artwork/projects/taglines.json "$REPOSITORY"

@@ -1,4 +1,16 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>agentic-software-engineers/.github//renovate/default"]
+  "extends": ["github>agentic-software-engineers/.github//renovate/default"],
+  "customManagers": [
+    {
+      "description": "Artwork, pinned to the commit whose shared list of taglines every README follows.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^readme/artwork\\.commit$/"],
+      "matchStrings": ["^(?<currentDigest>[0-9a-f]{40})\\s*$"],
+      "depNameTemplate": "artwork",
+      "packageNameTemplate": "https://github.com/agentic-software-engineers/artwork",
+      "currentValueTemplate": "main",
+      "datasourceTemplate": "git-refs"
+    }
+  ]
 }
