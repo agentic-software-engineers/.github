@@ -93,10 +93,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # One sync per repository at a time, so the newest state lands last, and a sync for all repositories in a group of
-    # its own, so an event of one repository leaves it queued. The issue check stays outside, so no sync replaces it.
+    # its own, so an event of one repository leaves it queued. Every waiting sync keeps its place in the queue, so each
+    # pull request's check completes. The issue check stays outside, so no sync replaces it.
     concurrency:
       group: project-${{ inputs.all && 'all' || github.repository }}
       cancel-in-progress: false
+      queue: max
     # A pull request from a fork carries no secrets, so the next event of the repository brings the board along, and
     # the merge queue changes no issue.
     if: ${{ github.event_name != 'merge_group' && !github.event.pull_request.head.repo.fork }}
