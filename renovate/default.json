@@ -103,6 +103,11 @@
       "groupName": "release-please"
     },
     {
+      "description": "Keep TypeScript within the range typescript-eslint declares as its peer, >=4.8.4 <6.1.0, and widen the cap with it.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.1.0"
+    },
+    {
       "description": "The Repository check compares CONTRIBUTING.md with the shared one at the commit its workflow pins, so the text moves with that pin in the same commit.",
       "matchFileNames": [".github/workflows/repository.yaml"],
       "matchPackageNames": ["agentic-software-engineers/.github"],
