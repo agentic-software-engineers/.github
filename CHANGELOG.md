@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.15](https://github.com/agentic-software-engineers/.github/compare/v0.1.14...v0.1.15) (2026-12-25)
+
+
+### Bug Fixes
+
+* **project:** queue every board sync instead of replacing one ([#123](https://github.com/agentic-software-engineers/.github/issues/123)) ([@hansehart](https://github.com/hansehart)) ([9177033](https://github.com/agentic-software-engineers/.github/commit/9177033c8d65f865202d3e90e0e8cc99cb013963))
+* **renovate:** cap typescript at typescript-eslint's peer range ([#120](https://github.com/agentic-software-engineers/.github/issues/120)) ([@hansehart](https://github.com/hansehart)) ([f116272](https://github.com/agentic-software-engineers/.github/commit/f11627283ac880edf3659cc0b8dd68dfdd4fae34))
+
 ## [0.1.14](https://github.com/agentic-software-engineers/.github/compare/v0.1.13...v0.1.14) (2026-12-24)
 
 
