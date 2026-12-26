@@ -5,17 +5,17 @@ import { changes, gaps, rerun } from "./board.mjs";
 import { branch, closed, draft, far, issue, item, near, ready, snapshot, undated } from "./fixture.mjs";
 
 // An open issue in the milestone due first is planned for the next release.
-test("issue in the milestone due first is Todo", () => {
+test("issue in the milestone due first is Ready", () => {
 	const state = snapshot({ issues: [issue(1, { milestone: near.title })], items: [item(1, "Backlog")] });
 
 	const got = changes(state);
 
-	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "Todo" }]);
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "Ready" }]);
 });
 
 // An open issue in a milestone due later waits in the backlog.
 test("issue in a later milestone is Backlog", () => {
-	const state = snapshot({ issues: [issue(1, { milestone: far.title })], items: [item(1, "Todo")] });
+	const state = snapshot({ issues: [issue(1, { milestone: far.title })], items: [item(1, "Ready")] });
 
 	const got = changes(state);
 
@@ -24,7 +24,7 @@ test("issue in a later milestone is Backlog", () => {
 
 // An open issue without a milestone waits in the backlog.
 test("issue without a milestone is Backlog", () => {
-	const state = snapshot({ issues: [issue(1)], items: [item(1, "Todo")] });
+	const state = snapshot({ issues: [issue(1)], items: [item(1, "Ready")] });
 
 	const got = changes(state);
 
@@ -36,7 +36,7 @@ test("issue in an undated milestone is Backlog", () => {
 	const state = snapshot({
 		milestones: [undated],
 		issues: [issue(1, { milestone: undated.title })],
-		items: [item(1, "Todo")],
+		items: [item(1, "Ready")],
 	});
 
 	const got = changes(state);
@@ -45,17 +45,17 @@ test("issue in an undated milestone is Backlog", () => {
 });
 
 // An open issue that a draft pull request closes is in progress.
-test("issue with a draft pull request is In Progress", () => {
+test("issue with a draft pull request is In progress", () => {
 	const state = snapshot({ issues: [issue(1, { pulls: [draft] })], items: [item(1, "Backlog")] });
 
 	const got = changes(state);
 
-	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "In Progress" }]);
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "In progress" }]);
 });
 
 // An open issue that a ready pull request closes is in review, whatever drafts it has besides.
 test("issue with a ready pull request is In review", () => {
-	const state = snapshot({ issues: [issue(1, { pulls: [draft, ready] })], items: [item(1, "Todo")] });
+	const state = snapshot({ issues: [issue(1, { pulls: [draft, ready] })], items: [item(1, "Ready")] });
 
 	const got = changes(state);
 
@@ -63,22 +63,22 @@ test("issue with a ready pull request is In review", () => {
 });
 
 // An open issue with a linked branch and no pull request yet is in progress.
-test("issue with a linked branch is In Progress", () => {
+test("issue with a linked branch is In progress", () => {
 	const state = snapshot({
 		issues: [issue(1, { milestone: near.title, branches: [branch] })],
-		items: [item(1, "Todo")],
+		items: [item(1, "Ready")],
 	});
 
 	const got = changes(state);
 
-	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "In Progress" }]);
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "In progress" }]);
 });
 
 // An open issue with a linked branch and a ready pull request is in review.
 test("issue with a linked branch and a ready pull request is In review", () => {
 	const state = snapshot({
 		issues: [issue(1, { branches: [branch], pulls: [ready] })],
-		items: [item(1, "In Progress")],
+		items: [item(1, "In progress")],
 	});
 
 	const got = changes(state);
@@ -90,12 +90,12 @@ test("issue with a linked branch and a ready pull request is In review", () => {
 test("issue without a linked branch follows its milestone", () => {
 	const state = snapshot({
 		issues: [issue(1, { milestone: near.title, branches: [] })],
-		items: [item(1, "In Progress")],
+		items: [item(1, "In progress")],
 	});
 
 	const got = changes(state);
 
-	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "Todo" }]);
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: "PVTI_1", status: "Ready" }]);
 });
 
 // A closed issue on the board is done.
@@ -113,7 +113,7 @@ test("issue missing from the board is added", () => {
 
 	const got = changes(state);
 
-	assert.deepEqual(got, [{ number: 1, content: "I_1", item: null, status: "Todo" }]);
+	assert.deepEqual(got, [{ number: 1, content: "I_1", item: null, status: "Ready" }]);
 });
 
 // An open issue a bot opened, such as a dependency dashboard, stays off the board.
@@ -147,7 +147,7 @@ test("closed item of a bot issue is removed", () => {
 test("board that follows the rules has no changes", () => {
 	const state = snapshot({
 		issues: [issue(1, { milestone: near.title }), issue(2)],
-		items: [item(1, "Todo"), item(2, "Backlog"), item(3, "Done", "CLOSED")],
+		items: [item(1, "Ready"), item(2, "Backlog"), item(3, "Done", "CLOSED")],
 	});
 
 	const got = changes(state);

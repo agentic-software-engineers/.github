@@ -13,9 +13,9 @@ function status(issue, nextTitle) {
 	// A ready pull request waits for review.
 	if (issue.pulls.some((pull) => pull.state === "OPEN" && !pull.isDraft)) return "In review";
 	// A draft pull request or a linked branch means work in progress.
-	if (issue.pulls.some((pull) => pull.state === "OPEN") || issue.branches.length > 0) return "In Progress";
+	if (issue.pulls.some((pull) => pull.state === "OPEN") || issue.branches.length > 0) return "In progress";
 	// The milestone due first is the next release.
-	if (nextTitle && issue.milestone === nextTitle) return "Todo";
+	if (nextTitle && issue.milestone === nextTitle) return "Ready";
 	return "Backlog";
 }
 
