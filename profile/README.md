@@ -13,5 +13,6 @@
   <a href="https://github.com/agentic-software-engineers/elements"><img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/projects/elements/logo/mark/color.svg" alt="elements" title="elements" width="180"></a>
   <a href="https://github.com/agentic-software-engineers/mosaic"><img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/projects/mosaic/logo/mark/color.svg" alt="Mosaic" title="Mosaic" width="180"></a>
   <a href="https://github.com/agentic-software-engineers/o3s"><img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/projects/o3s/logo/mark/color.svg" alt="o3s" title="o3s" width="180"></a>
+  <a href="https://github.com/agentic-software-engineers/print-station"><img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/projects/print-station/logo/mark/color.svg" alt="Print Station" title="Print Station" width="180"></a>
   <a href="https://github.com/agentic-software-engineers/taperec"><img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/projects/taperec/logo/mark/color.svg" alt="taperec" title="taperec" width="180"></a>
 </p>
