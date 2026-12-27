@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.16](https://github.com/agentic-software-engineers/.github/compare/v0.1.15...v0.1.16) (2026-12-27)
+
+
+### Features
+
+* **repo:** name the board statuses like GitHub's board template ([#131](https://github.com/agentic-software-engineers/.github/issues/131)) ([@hansehart](https://github.com/hansehart)) ([425fc46](https://github.com/agentic-software-engineers/.github/commit/425fc46339f513d0109c891b5c03bbfe703085ad))
+
+
+### Documentation
+
+* **repo:** show the print-station mark on the profile ([#134](https://github.com/agentic-software-engineers/.github/issues/134)) (@Zomt3c) ([f7f2edb](https://github.com/agentic-software-engineers/.github/commit/f7f2edb6a241ec176ed4c8f8069550b653002995))
+
 ## [0.1.15](https://github.com/agentic-software-engineers/.github/compare/v0.1.14...v0.1.15) (2026-12-25)
 
 
