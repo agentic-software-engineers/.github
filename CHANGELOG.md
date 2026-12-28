@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.17](https://github.com/agentic-software-engineers/.github/compare/v0.1.16...v0.1.17) (2026-12-28)
+
+
+### Bug Fixes
+
+* **renovate:** leave dateless image updates for a person to merge ([#147](https://github.com/agentic-software-engineers/.github/issues/147)) ([@hansehart](https://github.com/hansehart)) ([230bdd7](https://github.com/agentic-software-engineers/.github/commit/230bdd7f6edd6c38cc73c3897ecb0ead42420600))
+
 ## [0.1.16](https://github.com/agentic-software-engineers/.github/compare/v0.1.15...v0.1.16) (2026-12-27)
 
 
