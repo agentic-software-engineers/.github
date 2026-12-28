@@ -82,6 +82,13 @@
       "groupName": "workflow digests"
     },
     {
+      "description": "Our own repositories' digests in the pipeline group apart, as a group merges on its own only when every update in it may.",
+      "matchFileNames": [".github/**"],
+      "matchUpdateTypes": ["pin", "pinDigest", "digest"],
+      "matchPackageNames": ["agentic-software-engineers/**", "ghcr.io/agentic-software-engineers/**"],
+      "groupName": "own workflow digests"
+    },
+    {
       "description": "A digest names a build, not a release, so it has no date an age check could measure.",
       "matchUpdateTypes": ["digest"],
       "minimumReleaseAge": "0 days"
@@ -96,6 +103,18 @@
       "description": "Renovate updates itself through the renovate-version line, which the github-actions manager reads as an image but which takes no digest.",
       "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
       "pinDigests": false
+    },
+    {
+      "description": "Renovate's own image runs with a write token and ships without a release date, so a person merges it.",
+      "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
+      "automerge": false
+    },
+    {
+      "description": "A rebuilt image or action under .github/ ships without a release date, so a person merges it, while our own repositories' digests merge on their own.",
+      "matchFileNames": [".github/**"],
+      "matchUpdateTypes": ["digest"],
+      "matchPackageNames": ["!agentic-software-engineers/**", "!ghcr.io/agentic-software-engineers/**"],
+      "automerge": false
     },
     {
       "description": "release-please's action and its config schema update together.",
