@@ -98,6 +98,18 @@
       "pinDigests": false
     },
     {
+      "description": "Renovate's own image runs with a write token and ships without a release date, so a person merges it.",
+      "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
+      "automerge": false
+    },
+    {
+      "description": "A rebuilt image or action under .github/ ships without a release date, so a person merges it, while our own repositories' digests merge on their own.",
+      "matchFileNames": [".github/**"],
+      "matchUpdateTypes": ["digest"],
+      "matchPackageNames": ["!agentic-software-engineers/**", "!ghcr.io/agentic-software-engineers/**"],
+      "automerge": false
+    },
+    {
       "description": "release-please's action and its config schema update together.",
       "matchPackageNames": ["googleapis/release-please-action", "release-please"],
       "groupName": "release-please"
