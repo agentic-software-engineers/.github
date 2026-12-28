@@ -82,6 +82,13 @@
       "groupName": "workflow digests"
     },
     {
+      "description": "Our own repositories' digests in the pipeline group apart, as a group merges on its own only when every update in it may.",
+      "matchFileNames": [".github/**"],
+      "matchUpdateTypes": ["pin", "pinDigest", "digest"],
+      "matchPackageNames": ["agentic-software-engineers/**", "ghcr.io/agentic-software-engineers/**"],
+      "groupName": "own workflow digests"
+    },
+    {
       "description": "A digest names a build, not a release, so it has no date an age check could measure.",
       "matchUpdateTypes": ["digest"],
       "minimumReleaseAge": "0 days"
