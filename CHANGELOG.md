@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.18](https://github.com/agentic-software-engineers/.github/compare/v0.1.17...v0.1.18) (2026-12-29)
+
+
+### Features
+
+* **repo:** build five merge queue entries at once ([#151](https://github.com/agentic-software-engineers/.github/issues/151)) ([@hansehart](https://github.com/hansehart)) ([8a11594](https://github.com/agentic-software-engineers/.github/commit/8a1159478d7061d53bed10fba24f6dd891a54d1b))
+* **repo:** cancel the runs of an entry that left the merge queue ([#154](https://github.com/agentic-software-engineers/.github/issues/154)) ([@hansehart](https://github.com/hansehart)) ([4c783de](https://github.com/agentic-software-engineers/.github/commit/4c783dec1d259ed001854b090fb47c4fdbd81bbf))
+
+
+### Bug Fixes
+
+* **repo:** build two merge queue entries at once ([#160](https://github.com/agentic-software-engineers/.github/issues/160)) ([@hansehart](https://github.com/hansehart)) ([6626afe](https://github.com/agentic-software-engineers/.github/commit/6626afe8ed8202f8711fbb44bedc5f078ff05efe))
+
 ## [0.1.17](https://github.com/agentic-software-engineers/.github/compare/v0.1.16...v0.1.17) (2026-12-28)
 
 
