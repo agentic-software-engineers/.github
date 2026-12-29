@@ -1,0 +1,41 @@
+name: Cancel dequeued runs
+# each repository calls this workflow when a branch goes, and the trigger below serves this repository
+on:
+  workflow_call:
+  # the merge queue deletes an entry's branch as the entry leaves the queue, the first event that names it
+  delete:
+
+permissions: {}
+
+jobs:
+  cancel:
+    # take the queue's own branches, which the merge queue alone makes and deletes
+    if: github.event.ref_type == 'branch' && startsWith(github.event.ref, 'gh-readonly-queue/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      # cancel every run still going for the entry, so the entries in line take the runners
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.event.ref }}
+          RUN: ${{ github.run_id }}
+        shell: bash
+        run: |
+          branch="$(jq -rn --arg branch "${BRANCH}" '$branch | @uri')"
+          gh api --paginate "repos/${REPOSITORY}/actions/runs?branch=${branch}&per_page=100" \
+            --jq '.workflow_runs[] | select(.status != "completed") | .id' | while read -r id; do
+            # leave this run to finish its own sweep
+            [ "${id}" = "${RUN}" ] && continue
+            # cancel the run, taking one that ended before its cancel as done and failing on every other answer
+            if answer="$(gh api --method POST "repos/${REPOSITORY}/actions/runs/${id}/cancel" 2>&1)"; then
+              echo "Cancelled run ${id} of ${BRANCH}, whose entry left the merge queue."
+            elif grep -q "HTTP 409" <<<"${answer}"; then
+              echo "Run ${id} of ${BRANCH} ended on its own."
+            else
+              echo "${answer}" >&2
+              exit 1
+            fi
+          done
