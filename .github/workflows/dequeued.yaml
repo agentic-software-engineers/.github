@@ -22,16 +22,20 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           BRANCH: ${{ github.event.ref }}
           RUN: ${{ github.run_id }}
+        shell: bash
         run: |
           branch="$(jq -rn --arg branch "${BRANCH}" '$branch | @uri')"
           gh api --paginate "repos/${REPOSITORY}/actions/runs?branch=${branch}&per_page=100" \
             --jq '.workflow_runs[] | select(.status != "completed") | .id' | while read -r id; do
             # leave this run to finish its own sweep
             [ "${id}" = "${RUN}" ] && continue
-            # take a run that ends before its cancel as done
-            if gh api --method POST "repos/${REPOSITORY}/actions/runs/${id}/cancel" >/dev/null; then
+            # cancel the run, taking one that ended before its cancel as done and failing on every other answer
+            if answer="$(gh api --method POST "repos/${REPOSITORY}/actions/runs/${id}/cancel" 2>&1)"; then
               echo "Cancelled run ${id} of ${BRANCH}, whose entry left the merge queue."
-            else
+            elif grep -q "HTTP 409" <<<"${answer}"; then
               echo "Run ${id} of ${BRANCH} ended on its own."
+            else
+              echo "${answer}" >&2
+              exit 1
             fi
           done
