@@ -100,8 +100,8 @@ jobs:
       cancel-in-progress: false
       queue: max
     # A pull request from a fork carries no secrets, so the next event of the repository brings the board along, and
-    # the merge queue changes no issue.
-    if: ${{ github.event_name != 'merge_group' && !github.event.pull_request.head.repo.fork }}
+    # the merge queue, its run and the branches it makes and deletes alike, changes no issue.
+    if: ${{ github.event_name != 'merge_group' && !github.event.pull_request.head.repo.fork && !startsWith(github.event.ref, 'gh-readonly-queue/') }}
     # The app token carries the rights, so the built-in token only reads the shared files.
     permissions:
       contents: read
