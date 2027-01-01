@@ -2,7 +2,7 @@ name: Board
 
 # Checks that each pull request of a person closes an issue, and keeps the organization's board equal to this
 # repository's issues after every change to an issue, branch, pull request or milestone, and to those of every
-# repository renovate/global.json names on demand.
+# repository renovate/global.json names on a person's demand.
 on:
   # A label, milestone or assignee that changes on an issue checks the pull requests that close it again.
   issues:
@@ -16,6 +16,7 @@ on:
   merge_group:
   milestone:
     types: [created, opened, edited, closed, deleted]
+  # A person's start syncs every repository, and the sync a pull request hands on syncs this one.
   workflow_dispatch:
 
 permissions: {}
@@ -29,7 +30,7 @@ jobs:
       pull-requests: read
     uses: $/.github/workflows/project.yaml
     with:
-      all: ${{ github.event_name == 'workflow_dispatch' }}
+      all: ${{ github.event_name == 'workflow_dispatch' && github.actor != 'github-actions[bot]' }}
       client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
     secrets:
       private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
