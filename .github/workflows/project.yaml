@@ -3,7 +3,8 @@ name: Project
 # Checks that a pull request of a person closes an issue, and keeps the organization's board equal to the issues of the
 # calling repository, or of every repository renovate/global.json names where the caller asks for all. It is the
 # board's only writer, so every status follows project/board.mjs. An issue that a pull request of another repository
-# closes follows on its own repository's next event or the next run for all.
+# closes follows on its own repository's next event or the next run for all. A pull request starts its sync as a run
+# of the caller's workflow on the default branch, so the caller starts on workflow_dispatch too.
 on:
   workflow_call:
     inputs:
@@ -90,19 +91,39 @@ jobs:
           WORKFLOW: ${{ github.workflow }}
         run: node project/project.mjs recheck "$REPOSITORY" "$ISSUE" "$WORKFLOW"
 
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # A pull request from a fork carries no rights to start a run, so the next event of the repository brings the board
+    # along.
+    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.head.repo.fork }}
+    permissions:
+      actions: write
+    steps:
+      # Start the caller's workflow on the default branch, whose sync waits outside the pull request's checks and gives
+      # way to a newer one.
+      - name: Start the sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          workflow="${WORKFLOW_REF#"$REPOSITORY"/}"
+          gh workflow run "${workflow%%@*}" --repo "$REPOSITORY" --ref "$BRANCH"
+
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # One sync per repository at a time, so the newest state lands last, and a sync for all repositories in a group of
-    # its own, so an event of one repository leaves it queued. Every waiting sync keeps its place in the queue, so each
-    # pull request's check completes. The issue check stays outside, so no sync replaces it.
+    # its own, so an event of one repository leaves it queued. Each sync reads the whole repository afresh, so the newest
+    # waiting sync takes the place of the one before it. The issue check stays outside, so no sync replaces it.
     concurrency:
       group: project-${{ inputs.all && 'all' || github.repository }}
       cancel-in-progress: false
-      queue: max
-    # A pull request from a fork carries no secrets, so the next event of the repository brings the board along, and
-    # the merge queue, its run and the branches it makes and deletes alike, changes no issue.
-    if: ${{ github.event_name != 'merge_group' && !github.event.pull_request.head.repo.fork && !startsWith(github.event.ref, 'gh-readonly-queue/') }}
+    # A pull request hands its sync to a run of its own on the default branch, and the merge queue, its run and the
+    # branches it makes and deletes alike, changes no issue.
+    if: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' && !startsWith(github.event.ref, 'gh-readonly-queue/') }}
     # The app token carries the rights, so the built-in token only reads the shared files.
     permissions:
       contents: read
