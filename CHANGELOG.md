@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.19](https://github.com/agentic-software-engineers/.github/compare/v0.1.18...v0.1.19) (2027-01-01)
+
+
+### Bug Fixes
+
+* **renovate:** name a digest refresh by its short name ([#171](https://github.com/agentic-software-engineers/.github/issues/171)) ([@hansehart](https://github.com/hansehart)) ([f1452a0](https://github.com/agentic-software-engineers/.github/commit/f1452a042334d4562c49c23ee28dc5dfb0b9cb32))
+* **repo:** hand a pull request's board sync to a run of its own ([#169](https://github.com/agentic-software-engineers/.github/issues/169)) ([@hansehart](https://github.com/hansehart)) ([3dac80e](https://github.com/agentic-software-engineers/.github/commit/3dac80edda2ceea88c829d235064c6c7d0388a5d))
+* **repo:** leave queue branches out of the board sync ([#163](https://github.com/agentic-software-engineers/.github/issues/163)) ([@hansehart](https://github.com/hansehart)) ([9a9ed3a](https://github.com/agentic-software-engineers/.github/commit/9a9ed3a69558bb9b4dc7129c1d9ef38e2bde53f6))
+* **repo:** start the board's recheck for issues alone ([#167](https://github.com/agentic-software-engineers/.github/issues/167)) ([@hansehart](https://github.com/hansehart)) ([df744d6](https://github.com/agentic-software-engineers/.github/commit/df744d67ef357f2aef8b834efa4d341922c50a8c))
+
 ## [0.1.18](https://github.com/agentic-software-engineers/.github/compare/v0.1.17...v0.1.18) (2026-12-29)
 
 
