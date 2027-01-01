@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { changes, gaps, rerun } from "./board.mjs";
+import { changes, closing, gaps, rerun } from "./board.mjs";
 import { branch, closed, draft, far, issue, item, near, ready, snapshot, undated } from "./fixture.mjs";
 
 // An open issue in the milestone due first is planned for the next release.
@@ -199,6 +199,25 @@ test("pull request of a bot has no gaps", () => {
 	const pull = { author: "Bot", closes: [] };
 
 	const got = gaps(pull);
+
+	assert.deepEqual(got, []);
+});
+
+// An issue that changed names the open pull requests that close it.
+test("issue names the pull requests that close it", () => {
+	const pull = { number: 2, headRefOid: "example" };
+	const subject = { closedByPullRequestsReferences: { nodes: [pull] } };
+
+	const got = closing(subject);
+
+	assert.deepEqual(got, [pull]);
+});
+
+// A pull request's own label, milestone or assignee arrives as an issue's event too, and closes through no other.
+test("pull request names no pull requests that close it", () => {
+	const subject = {};
+
+	const got = closing(subject);
 
 	assert.deepEqual(got, []);
 });

@@ -24,7 +24,7 @@
 
 import { appendFileSync } from "node:fs";
 
-import { changes, gaps, rerun } from "./board.mjs";
+import { changes, closing, gaps, rerun } from "./board.mjs";
 
 const api = "https://api.github.com/graphql";
 
@@ -209,8 +209,8 @@ async function link(nameWithOwner, number) {
 }
 
 const issuePullsQuery = `query($owner: String!, $name: String!, $number: Int!) {
-	repository(owner: $owner, name: $name) { issue(number: $number) {
-		closedByPullRequestsReferences(first: 10, includeClosedPrs: false) { nodes { number headRefOid } }
+	repository(owner: $owner, name: $name) { issueOrPullRequest(number: $number) {
+		... on Issue { closedByPullRequestsReferences(first: 10, includeClosedPrs: false) { nodes { number headRefOid } } }
 	} }
 }`;
 
@@ -228,7 +228,7 @@ async function rest(method, path) {
 // recheck runs the issue check again on each open pull request that closes the issue, after the issue changed.
 async function recheck(nameWithOwner, number, workflow) {
 	const [owner, name] = nameWithOwner.split("/");
-	const pulls = (await graphql(issuePullsQuery, { owner, name, number })).repository.issue.closedByPullRequestsReferences.nodes;
+	const pulls = closing((await graphql(issuePullsQuery, { owner, name, number })).repository.issueOrPullRequest);
 	// Each pull request that closes the issue takes the check again on its head.
 	for (const pull of pulls) {
 		const { workflow_runs: runs } = await rest("GET", `repos/${nameWithOwner}/actions/runs?head_sha=${pull.headRefOid}&event=pull_request&per_page=50`);
