@@ -50,6 +50,11 @@
       "pinDigests": true
     },
     {
+      "description": "Name a digest refresh the way the top-level topic names its dependency, in place of Renovate's own digest topic, which names the dependency in full, for the same limit.",
+      "matchUpdateTypes": ["digest"],
+      "commitMessageTopic": "{{{replace '^(?:[^@].*/|@agentic-software-engineers/)' '' depName}}} digest"
+    },
+    {
       "description": "Name each image by its last path segment, so its commit header stays within the commitlint limit.",
       "matchDatasources": ["docker"],
       "commitMessageTopic": "{{{replace '^.+/' '' depName}}} image"
