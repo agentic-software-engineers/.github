@@ -109,8 +109,8 @@ jobs:
           WORKFLOW_REF: ${{ github.workflow_ref }}
           BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          workflow="${WORKFLOW_REF#"$REPOSITORY"/}"
-          gh workflow run "${workflow%%@*}" --repo "$REPOSITORY" --ref "$BRANCH"
+          workflow="${WORKFLOW_REF%%@*}"
+          gh workflow run "${workflow##*/}" --repo "$REPOSITORY" --ref "$BRANCH"
 
   sync:
     runs-on: ubuntu-latest
