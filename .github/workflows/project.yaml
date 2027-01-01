@@ -59,8 +59,9 @@ jobs:
   recheck:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # A label, milestone or assignee that changes on an issue checks the pull requests that close it again.
-    if: ${{ github.event_name == 'issues' && contains(fromJSON('["labeled","unlabeled","assigned","unassigned","milestoned","demilestoned"]'), github.event.action) }}
+    # A label, milestone or assignee that changes on an issue checks the pull requests that close it again. GitHub sends
+    # the same events for a pull request, which carries its own check.
+    if: ${{ github.event_name == 'issues' && !github.event.issue.pull_request && contains(fromJSON('["labeled","unlabeled","assigned","unassigned","milestoned","demilestoned"]'), github.event.action) }}
     permissions:
       actions: write
       contents: read
