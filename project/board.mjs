@@ -65,12 +65,6 @@ export function gaps({ author, closes }) {
 	]);
 }
 
-// closing names the open pull requests that close the issue numbered, and none where the number is a pull request's own,
-// since GitHub sends the label, milestone and assignee of a pull request as an issue's event too.
-export function closing(subject) {
-	return subject.closedByPullRequestsReferences?.nodes ?? [];
-}
-
 // rerun picks the run to check a pull request again after its issue changed: the newest run of the workflow named,
 // where it finished, and none where the newest still runs, since that one reads the issue's new state itself.
 export function rerun(runs, workflow) {
